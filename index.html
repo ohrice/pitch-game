@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>誰走音了？合唱音準訓練</title>
-<meta name="claude:search" content="一個合唱團音準聽力訓練小遊戲，內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
+<meta name="description" content="一個合唱團音準聽力訓練小遊戲，內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -16,8 +16,6 @@
 :root{color-scheme:light dark;--night:#24142e;--night2:#3a2148;--snow:#f6f1ea;--ink:light-dark(#24142e,#f6f1ea);--bg:light-dark(#f6f1ea,#160c1d);--panel:light-dark(#fff,#24142e);--line:light-dark(#e3d9cf,#3f2a4c);--accent:#ff5a4e;--gold:#ffd36b;--ok:#4fd1a5;--muted:light-dark(#6d5d75,#b9a8c2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.head{font-family:"LXGW WenKai TC","Noto Sans TC",serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 20px}
@@ -159,7 +157,7 @@ input,select{font:inherit;font-size:16px}
   <h2>老師出題</h2>
   <div class="card" id="pickCard">
     <strong>指定哪幾個音走音（樂譜曲目）</strong>
-    <p class="hint">先選 flat 或 sharp 和差多少，再點要走音的音符；同一個音再點一次就取消。可以指定好幾個，每個音的 flat／sharp 可以不同。遊戲每輪會從你指定的音裡挑一個；都不指定就是隨機。存檔後學生那邊立刻套用。</p>
+    <p class="hint">先選 flat 或 sharp 和差多少，再點要走音的音符；同一個音再點一次就取消。可以指定好幾個，每個音的 flat／sharp 可以不同。遊戲每輪會從你指定的音裡挑一個；都不指定就是隨機。存檔後記得到下方下載新檔案給學生。</p>
     <label for="pSong">曲目／段落</label>
     <select id="pSong" class="pin"></select>
     <div class="seg" role="radiogroup" aria-label="flat 或 sharp">
@@ -176,6 +174,13 @@ input,select{font:inherit;font-size:16px}
     </div>
     <div class="msg" id="pMsg"></div>
   </div>
+  <div class="card">
+    <strong>讓學生套用</strong>
+    <p class="hint">上面的「儲存」只存在這支手機。全部指定好後，按這裡下載新的 index.html，再上傳到 GitHub 覆蓋舊檔。</p>
+    <div class="row2"><button class="pri" id="xBtn">下載給學生的新檔案</button></div>
+    <div class="msg" id="xMsg"></div>
+  </div>
+  <div hidden>
   <h2 style="margin-top:36px">放上我們的曲子（音檔）</h2>
   <p>每首曲子放一段「正確版」，再放幾段「走音版」。遊戲時會隨機挑一位團員唱走音版，其他人唱正確版。</p>
 
@@ -222,6 +227,7 @@ input,select{font:inherit;font-size:16px}
       <li>入門 40–50 cents，進階 15–25 cents。</li>
       <li>這裡上傳的曲目只存在這台裝置。想讓全團學生用同一個連結練習，把音檔傳給 Claude，會直接放進這個網頁。</li>
     </ul>
+  </div>
   </div>
 </section>
 
@@ -495,7 +501,9 @@ $('tList').onclick=async e=>{ const b=e.target.closest('[data-del]'); if(!b) ret
   const k=songs.findIndex(s=>s.id===id); if(k>=0){ if(songs[k]===song) song=songs[0]; songs.splice(k,1); } fillSel(); };
 
 /* ---------- 老師指定的走音音符（共用資料庫 picks/<id>） ---------- */
-let DB=null, PICKS={}, draft={}, dirty=false, lastTap=-1;
+const EMB=/*PICKS*/{"Miserere mei｜全曲（約 16 秒）": {"key": "Miserere mei｜全曲（約 16 秒）", "notes": [{"c": -50, "i": 13}, {"c": -50, "i": 18}, {"c": -50, "i": 21}]}}/*END*/;
+let LSP={}; try{ LSP=JSON.parse(localStorage.getItem('pitch-picks')||'{}')||{}; }catch(e){}
+let DB=null, PICKS=Object.assign({},EMB,LSP), draft={}, dirty=false, lastTap=-1;
 const pid=name=>{ let h=5381; for(const ch of name) h=((h*33)^ch.codePointAt(0))>>>0; return 'p'+h.toString(36); };
 function picksFor(sg){ const p=PICKS[sg.name]; if(!p||!Array.isArray(p.notes)) return [];
   return p.notes.map(x=>({i:Math.floor(+x.i),c:+x.c})).filter(x=>x.i>=0&&x.i<sg.notes.length&&isFinite(x.c)&&x.c!==0); }
@@ -517,21 +525,24 @@ $('pNotes').onclick=e=>{ const b=e.target.closest('[data-pi]'); if(!b) return; c
   dirty=true; lastTap=draft[i]?i:-1; pRender(); $('pMsg').textContent='還沒儲存'; };
 $('pPlay').onclick=async()=>{ const sg=pSel(); if(!sg) return; if(lastTap<0||!draft[lastTap]){ $('pMsg').textContent='先點一個音（變成藍色或紅色）再試聽。'; return; }
   stop(); const k=lastTap, c=draft[k]; const buf=await synth(sg.notes,sg.bpm,i=>i===k?c:0); const s2=ac().createBufferSource(); s2.buffer=buf; s2.connect(ac().destination); cur=s2; s2.start(); };
-async function pWrite(notes){ const sg=pSel(); if(!sg) return; const m=$('pMsg');
-  if(!DB){ m.textContent='共用資料庫還沒連上，請稍後再試。'; return; }
-  m.textContent='儲存中…';
-  try{ await DB.doc('picks/'+pid(sg.name)).set({key:sg.name,notes,updated:Date.now()}); dirty=false; m.textContent=notes.length?`已儲存：學生會從這 ${notes.length} 個音裡出題。`:'已清除，這段改回隨機出題。'; }
-  catch(e){ m.textContent=e&&e.code==='invalid_argument'?'你沒有權限修改（只有網頁擁有者或編輯者可以）。':'儲存失敗，請再試一次。'; } }
+async function pWrite(notes){ const sg=pSel(); if(!sg) return;
+  if(notes.length) PICKS[sg.name]={key:sg.name,notes}; else delete PICKS[sg.name];
+  try{ localStorage.setItem('pitch-picks',JSON.stringify(PICKS)); }catch(e){}
+  dirty=false; pFill(); if(song) diffUI();
+  $('pMsg').textContent=(notes.length?`已存在這支手機（${notes.length} 個音）。`:'已改回隨機（這支手機）。')+'要讓學生套用，請按下方「下載給學生的新檔案」，再上傳到 GitHub 覆蓋 index.html。'; }
+async function pExport(){ const m=$('xMsg');
+  try{
+    const r=await fetch(location.href.split('#')[0],{cache:'no-store'}); if(!r.ok) throw 0;
+    let src=await r.text(); const a=src.indexOf('/*PICKS*/'), b=src.indexOf('/*END*/');
+    if(a<0||b<0) throw 0;
+    src=src.slice(0,a)+'/*PICKS*/'+JSON.stringify(PICKS).replace(/</g,'\\u003c')+src.slice(b);
+    const url=URL.createObjectURL(new Blob([src],{type:'text/html'})); const x=document.createElement('a'); x.href=url; x.download='index.html'; document.body.appendChild(x); x.click(); x.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+    m.textContent='已下載 index.html。到 GitHub 的 repository 按 Add file → Upload files 上傳它（會覆蓋舊檔），等一兩分鐘學生那邊就更新了。';
+  }catch(e){ m.textContent='無法產生檔案：請從 GitHub 上的網址打開後台再試（直接打開手機裡的檔案不行）。'; } }
 $('pSave').onclick=()=>pWrite(Object.keys(draft).map(i=>({i:+i,c:draft[i]})).sort((a,b)=>a.i-b.i));
+$('xBtn').onclick=pExport;
 $('pClear').onclick=()=>{ draft={}; pRender(); pWrite([]); };
-(async()=>{
-  try{ if(typeof claude==='undefined') return; DB=await claude.use('db'); }catch(e){ DB=null; }
-  if(!DB){ $('pMsg').textContent='目前無法連到共用資料庫，指定的音只能在連上後儲存。'; return; }
-  const t=setTimeout(()=>{ if(!Object.keys(PICKS).length) $('pMsg').textContent='共用資料暫時讀不到，可能不是最新的。'; },10000);
-  DB.collection('picks').onSnapshot(sn=>{ if(!sn.metadata.fromCache) clearTimeout(t);
-    const o={}; for(const d of sn.docs){ const v=d.data(); if(v&&typeof v.key==='string') o[v.key]=v; } PICKS=o;
-    pFill(); if(song) diffUI(); }, ()=>{ clearTimeout(t); });
-})();
+
 
 /* ---------- 前台／後台：網址加 #teacher 進後台 ---------- */
 function route(){ const t=location.hash==='#teacher'; $('teach').hidden=!t; $('stage').hidden=t; $('ctrl').hidden=t; if(t){ stop(); st.tok=0; drawWave(); } scrollTo(0,0); }
