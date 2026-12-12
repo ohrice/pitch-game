@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>誰走音了？合唱音準訓練</title>
-<meta name="description" content="一個合唱團音準聽力訓練小遊戲，內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
+<meta name="description" content="一個合唱團音準聽力訓練小遊戲，內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音；還有跟唱錄音、逐音音準分析：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,44 @@ input,select{font:inherit;font-size:16px}
 .answering .singer:not(.sat):hover svg{transform:translateY(-4px)}
 .singer.pick svg{filter:drop-shadow(0 0 10px #ff5a4e)}
 </style>
+<style>
+.tabs{display:flex;gap:6px;justify-content:center;background:var(--night);padding:10px 12px 0}
+.tabs[hidden]{display:none}
+.tabs a{color:#d9c9e2;text-decoration:none;font-weight:500;padding:10px 18px;border-radius:12px 12px 0 0;min-height:44px}
+.tabs a.on{background:var(--night2);color:var(--gold)}
+.sing{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,14px) 48px}
+.sing[hidden]{display:none}
+.sing h1{font-size:clamp(28px,5vw,40px)}
+.sing .lead{color:var(--muted);margin:8px 0 16px}
+.sgbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.sgbox label{display:block;font-weight:500;margin:4px 0 6px}
+.sgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:600px){.sgrow{grid-template-columns:minmax(0,1fr)}}
+.warn{font-size:14px;background:light-dark(#fff4d6,#3a2c10);border-radius:10px;padding:8px 12px;margin-top:10px}
+.lyr span.now{background:var(--gold);color:#24142e}
+.recrow{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.recbtn{width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:0;box-shadow:0 0 0 6px #ff5a4e33}
+.recbtn.on{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 14px #ff5a4e11}}
+.recstat{font-size:17px;font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{border-radius:12px;padding:10px 12px;background:light-dark(#f6f1ea,#1b1022)}
+.tile b{display:block;font-size:26px;line-height:1.1}.tile small{font-size:13px;color:var(--muted)}
+.c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
+.roll{position:relative;height:260px;margin-top:12px;border-radius:12px;background:light-dark(#f6f1ea,#1b1022);overflow:hidden}
+.roll svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.worst{margin:10px 0 0;padding-left:20px}
+.nl{list-style:none;padding:0;margin:10px 0 0}
+.nl li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.nl .who b{font-size:16px}.nl .who small{display:block;font-size:13px;color:var(--muted)}
+.nl .dev{font-weight:700;white-space:nowrap}
+.nl .btns{display:flex;gap:6px}
+.nl button{min-height:40px;padding:0 10px;font-size:14px;background:transparent;color:inherit;border:1px solid var(--line)}
+</style>
+<nav class="tabs" id="tabs"><a href="#" id="tabGame">誰走音了</a><a href="#sing" id="tabSing">跟唱分析</a></nav>
 <section class="stage" id="stage">
   <div class="snow"></div>
   <div class="top"><span>合唱音準訓練</span><select id="songSel" aria-label="選擇曲目"></select></div>
@@ -152,6 +190,36 @@ input,select{font:inherit;font-size:16px}
 .ed select{padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 .ed select option{color:#222}
 </style>
+
+<section class="sing" id="sing" hidden>
+  <h1 class="head">跟唱分析：找出唱不準的音</h1>
+  <p class="lead">選一段，按錄音，跟著旋律唱。唱完會逐音比對你的音高和樂譜，標出偏高、偏低多少 cents。</p>
+  <div class="sgbox">
+    <div class="sgrow">
+      <div><label for="sgSong">曲目／段落</label><select id="sgSong" class="pin"></select></div>
+      <div><label for="sgMode">伴唱方式</label><select id="sgMode" class="pin">
+        <option value="melody">戴耳機：跟著旋律一起唱（推薦）</option>
+        <option value="cue">不戴耳機：只給起音和拍子</option></select></div>
+    </div>
+    <div class="warn" id="sgWarn">請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。</div>
+    <div class="lyr" id="sgLyr" style="margin-top:14px"></div>
+    <div class="recrow">
+      <button class="recbtn" id="sgRec" aria-label="開始錄音">錄音</button>
+      <div><div class="recstat" id="sgStat">先預備一小節（3 拍），再開始唱。</div><div class="msg" id="sgMsg"></div></div>
+    </div>
+  </div>
+  <div class="sgbox" id="sgRes" hidden>
+    <strong>分析結果</strong>
+    <div class="tiles" id="sgTiles"></div>
+    <div class="roll"><svg id="sgRoll" aria-label="音高對照圖"></svg></div>
+    <div class="legend"><span><i style="background:#8a7a92"></i>樂譜的音</span><span><i style="background:#2f9e6e"></i>準（±15 cents 內）</span><span><i style="background:#e0a02a"></i>稍偏（15–30）</span><span><i style="background:#ff5a4e"></i>不準（超過 30）</span></div>
+    <div id="sgWorst"></div>
+    <div class="row2"><button class="sec" id="sgPlayAll">▶ 聽整段錄音</button><button class="sec" id="sgAgain">再錄一次</button></div>
+    <p class="hint" style="margin:14px 0 0">每個音的偏差（單位：cents，100 cents＝半音）</p>
+    <ul class="nl" id="sgList"></ul>
+    <p class="hint">偵測時會把你唱的音換到同一個八度來比，所以男生低八度唱也能分析。分析看的是每個音中段的音高，起音和換音的滑動不計分。</p>
+  </div>
+</section>
 <section class="teach" id="teach" hidden>
   <a class="back" href="#">← 回到答題頁（學生看到的畫面）</a>
   <h2>老師出題</h2>
@@ -339,7 +407,7 @@ function buildWrongs(ok,r){
 }
 async function fromRec(r){ const ok=await decode(r.ok); const wrongs=[]; for(const w of r.wrongs) wrongs.push({label:w.label,buf:await decode(w.blob)}); wrongs.push(...buildWrongs(ok,r)); return {name:r.name,ok,wrongs,auto:0,src:'local',id:r.id}; }
 
-function fillSel(){ setTimeout(pFill,0);
+function fillSel(){ setTimeout(()=>{ pFill(); sgFill(); },0);
   $('songSel').innerHTML=songs.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
   if(song) $('songSel').value=String(songs.indexOf(song));
   $('tList').innerHTML=songs.filter(s=>s.src==='local').map(s=>`<li><span>${esc(s.name)}（${s.wrongs.length} 個走音版）</span><button data-del="${esc(s.id)}">刪除</button></li>`).join('')||'<li><span>還沒有上傳曲目</span></li>';
@@ -544,8 +612,135 @@ $('xBtn').onclick=pExport;
 $('pClear').onclick=()=>{ draft={}; pRender(); pWrite([]); };
 
 
+/* ---------- 跟唱錄音＋音準分析 ---------- */
+const SG={rec:null,res:null,stop:null,busy:false,mic:null};
+const sgSongs=()=>songs.filter(x=>x.kind==='score');
+const sgCur=()=>sgSongs()[+$('sgSong').value];
+function sgFill(){ const l=sgSongs(), cur=$('sgSong').value;
+  $('sgSong').innerHTML=l.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+  if(cur&&+cur<l.length) $('sgSong').value=cur; sgLyr(-1); }
+function sgLyr(now,marks){ const s=sgCur(); if(!s){ $('sgLyr').innerHTML=''; return; }
+  $('sgLyr').innerHTML=s.notes.map((x,i)=>{ const r=marks&&marks[i]; const cls=i===now?'now':(r&&r.cls==='bad'?'bad':'');
+    return `<span class="${cls}"><b>${esc(x[2]||'–')}</b><small>${esc(x[4])}</small></span>`; }).join(''); }
+$('sgSong').onchange=()=>{ sgLyr(-1); };
+$('sgMode').onchange=()=>{ $('sgWarn').textContent=$('sgMode').value==='melody'?'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。':'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲。'; };
+function clickAt(c,t,acc,vol){ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=acc?1500:1000; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.05); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+.06); }
+function toneAt(c,t,midi,d,vol){ const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.frequency.value=440*2**((midi-69)/12); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.03); g.gain.setValueAtTime(vol,t+d-.08); g.gain.linearRampToValueAtTime(0,t+d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.02); }
+async function sgRecord(){
+  if(SG.busy){ if(SG.stop) SG.stop(); return; }
+  const s=sgCur(), m=$('sgMsg'); if(!s) return; m.textContent='';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ m.textContent='這個瀏覽器不能錄音。請用 Chrome 或 Safari 打開（LINE 裡的瀏覽器常常不行）。'; return; }
+  const c=ac(); stop();
+  try{ SG.mic=SG.mic||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(e){ m.textContent='沒有拿到麥克風權限。請在瀏覽器的網站設定允許使用麥克風，再按一次錄音。'; return; }
+  SG.busy=true; $('sgRec').textContent='停止'; $('sgRec').classList.add('on'); $('sgRes').hidden=true;
+  const beat=60/s.bpm, lead=3*beat, dur=s.notes.reduce((a,n)=>a+n[1],0)*beat, mode=$('sgMode').value;
+  const src=c.createMediaStreamSource(SG.mic), proc=c.createScriptProcessor(4096,1,1), z=c.createGain(); z.gain.value=0;
+  const chunks=[]; let t0=null;
+  proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  src.connect(proc); proc.connect(z); z.connect(c.destination);
+  const T=c.currentTime+.4, S=T+lead;
+  for(let k=0;k<3;k++) clickAt(c,T+k*beat,k===0,.5);
+  let mel=null;
+  if(mode==='melody'){ mel=c.createBufferSource(); mel.buffer=s.ok; const g=c.createGain(); g.gain.value=.8; mel.connect(g); g.connect(c.destination); mel.start(S-.1); }
+  else{ toneAt(c,T,s.notes[0][0],lead-beat*.3,.18); for(let k=0;k*beat<dur;k++) clickAt(c,S+k*beat,k%3===0,.12); }
+  let acc=0; const starts=s.notes.map(n=>{ const a=acc; acc+=n[1]; return a*beat; });
+  let raf=0; const tick=()=>{ const t=c.currentTime-S;
+    if(t<0){ $('sgStat').textContent='預備… '+Math.max(1,3-Math.floor((c.currentTime-T)/beat)); sgLyr(-1); }
+    else{ let k=-1; for(let i=0;i<starts.length;i++) if(t>=starts[i]) k=i; $('sgStat').textContent='唱！'; sgLyr(t<dur?k:-1); }
+    raf=requestAnimationFrame(tick); }; tick();
+  await new Promise(res=>{ SG.stop=res; setTimeout(res,(S+dur+.7-c.currentTime)*1000); });
+  cancelAnimationFrame(raf); SG.stop=null;
+  try{ if(mel) mel.stop(); }catch(e){}
+  proc.onaudioprocess=null; try{ src.disconnect(); proc.disconnect(); z.disconnect(); }catch(e){}
+  SG.busy=false; $('sgRec').textContent='錄音'; $('sgRec').classList.remove('on'); sgLyr(-1);
+  const n=chunks.reduce((a,x)=>a+x.length,0); if(!n||t0===null){ $('sgStat').textContent='沒有錄到聲音，請再試一次。'; return; }
+  const data=new Float32Array(n); let o=0; for(const x of chunks){ data.set(x,o); o+=x.length; }
+  SG.rec={data,sr:c.sampleRate,base:S-t0,song:s,mode};
+  $('sgStat').textContent='分析中…'; await wait(30);
+  try{ sgAnalyze(); $('sgStat').textContent='分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
+  catch(e){ $('sgStat').textContent='分析失敗，請再錄一次。'; }
+}
+/* YIN 音高偵測：降到約 24kHz、40ms 視窗、10ms 一格，範圍 70–1000 Hz */
+function pitchTrack(x,sr){
+  const d=sr>32000?2:1, y=new Float32Array(Math.floor(x.length/d));
+  for(let i=0;i<y.length;i++){ let s=0; for(let j=0;j<d;j++) s+=x[i*d+j]; y[i]=s/d; }
+  const fs=sr/d, W=Math.round(fs*.04), hop=Math.round(fs*.01), tmin=Math.floor(fs/1000), tmax=Math.ceil(fs/70);
+  let peak=0; for(let i=0;i<y.length;i+=4) peak=Math.max(peak,Math.abs(y[i]));
+  const gate=Math.max(.004,peak*.05), df=new Float32Array(tmax+2), out=[];
+  for(let p=0;p+W+tmax+1<y.length;p+=hop){
+    const t=(p+W/2)/fs; let e=0; for(let i=0;i<W;i++) e+=y[p+i]*y[p+i];
+    if(Math.sqrt(e/W)<gate){ out.push({t,f:0}); continue; }
+    let run=0; df[0]=1;
+    for(let tau=1;tau<=tmax+1;tau++){ let s=0; for(let i=0;i<W;i++){ const v=y[p+i]-y[p+i+tau]; s+=v*v; } run+=s; df[tau]=run?s*tau/run:1; }
+    let b=-1; for(let tau=tmin;tau<=tmax;tau++){ if(df[tau]<.15){ while(tau<tmax&&df[tau+1]<df[tau]) tau++; b=tau; break; } }
+    if(b<1){ out.push({t,f:0}); continue; }
+    const a0=df[b-1], a1=df[b], a2=df[b+1], den=a0-2*a1+a2, sh=den?(a0-a2)/(2*den):0;
+    out.push({t,f:fs/(b+Math.max(-1,Math.min(1,sh)))});
+  }
+  return out;
+}
+const midiOf=f=>69+12*Math.log2(f/440);
+const fold=c=>c-1200*Math.round(c/1200);
+function sgAnalyze(){
+  const r=SG.rec, s=r.song, beat=60/s.bpm; let acc=0;
+  const notes=s.notes.map((n,i)=>{ const a=acc*beat; acc+=n[1]; return {i,midi:n[0],a,b:acc*beat,syl:n[2]||lastSylOf(s,i),name:n[4],m:n[3]}; });
+  const tr=pitchTrack(r.data,r.sr), at=t=>{ for(const n of notes) if(t>=n.a&&t<n.b) return n; return null; };
+  let lag=0, best=-1;
+  for(let L=-.25;L<=.6;L+=.01){ let sc=0; for(const p of tr){ if(!p.f) continue; const n=at(p.t-r.base-L); if(n&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<50) sc++; } if(sc>best){ best=sc; lag=L; } }
+  const off=r.base+lag;
+  const res=notes.map(n=>{ const len=n.b-n.a, a=n.a+Math.min(.15,len*.3), b=n.b-Math.min(.08,len*.15), v=[];
+    for(const p of tr){ const t=p.t-off; if(p.f&&t>=a&&t<b) v.push(fold((midiOf(p.f)-n.midi)*100)); }
+    if(v.length<Math.max(3,(b-a)/.01*.35)) return {...n,cents:null,cls:'none'};
+    v.sort((x,y)=>x-y); const c=Math.round(v[v.length>>1]), ab=Math.abs(c);
+    return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad'}; });
+  SG.res={notes:res,tr,off,song:s}; sgRender();
+}
+function lastSylOf(s,k){ for(let i=k;i>=0;i--) if(s.notes[i][2]) return s.notes[i][2]+'～'; return '—'; }
+const devTxt=c=>c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
+function sgRender(){
+  const R=SG.res, ns=R.notes, cnt=k=>ns.filter(n=>n.cls===k).length, det=ns.filter(n=>n.cents!==null);
+  const avg=det.length?Math.round(det.reduce((a,n)=>a+Math.abs(n.cents),0)/det.length):0;
+  $('sgTiles').innerHTML=`<div class="tile"><b class="c-ok">${cnt('ok')}</b><small>準</small></div><div class="tile"><b class="c-warn">${cnt('warn')}</b><small>稍偏</small></div><div class="tile"><b class="c-bad">${cnt('bad')}</b><small>不準</small></div><div class="tile"><b>${det.length?avg:'–'}</b><small>平均誤差（cents）</small></div>`;
+  const w=det.filter(n=>n.cls!=='ok').sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents)).slice(0,3);
+  const lows=det.filter(n=>n.cents<-15).length, highs=det.filter(n=>n.cents>15).length;
+  let tip=''; if(lows>=3&&lows>highs*2) tip='整體容易唱低，特別注意往上走的音要撐住。'; else if(highs>=3&&highs>lows*2) tip='整體容易唱高，放鬆一點、不要往上擠。';
+  $('sgWorst').innerHTML=(w.length?`<p style="margin:12px 0 0"><strong>最需要練的音</strong></p><ol class="worst">${w.map(n=>`<li>第 ${n.m} 小節「${esc(n.syl)}」${esc(n.name)}：${devTxt(n.cents)} cents</li>`).join('')}</ol>`:(det.length?'<p style="margin:12px 0 0"><strong>每個音都在 ±15 cents 內，很穩！</strong></p>':''))
+    +(tip?`<p class="hint">${tip}</p>`:'')+(cnt('none')>ns.length/2?'<p class="hint">很多音沒偵測到：請靠近麥克風、唱大聲一點，或換到安靜的地方。</p>':'');
+  $('sgList').innerHTML=ns.map(n=>`<li><div class="who"><b>${esc(n.syl)}　${esc(n.name)}</b><small>第 ${n.m} 小節・第 ${n.i+1} 個音</small></div><div class="dev c-${n.cls}">${devTxt(n.cents)}</div><div class="btns"><button data-ref="${n.i}">▶ 標準</button><button data-me="${n.i}">▶ 我的</button></div></li>`).join('');
+  sgLyr(-1,ns); sgDraw();
+}
+function sgDraw(){
+  const R=SG.res; if(!R) return; const svg=$('sgRoll'), W=svg.clientWidth, H=svg.clientHeight; if(!W) return;
+  const ns=R.notes, T=ns[ns.length-1].b, lo=Math.min(...ns.map(n=>n.midi))-1.5, hi=Math.max(...ns.map(n=>n.midi))+1.5, pl=W<520?34:46, pr=8, pt=10, pb=10;
+  const X=t=>pl+(t/T)*(W-pl-pr), Y=m=>pt+(hi-m)/(hi-lo)*(H-pt-pb);
+  const col={ok:'#2f9e6e',warn:'#e0a02a',bad:'#ff5a4e'}; let g='';
+  for(let m=Math.ceil(lo);m<=hi;m++){ const nm=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'][m%12]+(Math.floor(m/12)-1);
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="currentColor" stroke-opacity="${m%12===0?.25:.08}"/>`;
+    if(m%2===0||W>=520) g+=`<text x="${pl-6}" y="${Y(m)+4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".55">${nm}</text>`; }
+  for(const n of ns){ const y=Y(n.midi), h=Math.max(6,(H-pt-pb)/(hi-lo)*.55);
+    g+=`<rect x="${X(n.a)+1}" y="${y-h/2}" width="${Math.max(2,X(n.b)-X(n.a)-2)}" height="${h}" rx="${h/2}" fill="#8a7a92" fill-opacity=".35"${n.cls==='bad'?' stroke="#ff5a4e" stroke-width="2"':''}/>`; }
+  for(const p of R.tr){ if(!p.f) continue; const t=p.t-R.off; const n=ns.find(k=>t>=k.a&&t<k.b); if(!n) continue;
+    const c=fold((midiOf(p.f)-n.midi)*100), a=Math.abs(c); if(a>250) continue;
+    g+=`<circle cx="${X(t)}" cy="${Y(n.midi+c/100)}" r="1.8" fill="${a<=15?col.ok:a<=30?col.warn:col.bad}"/>`; }
+  svg.innerHTML=g;
+}
+const roS=new ResizeObserver(()=>sgDraw()); roS.observe($('sgRoll'));
+function playSeg(buf,a,d){ stop(); const s=ac().createBufferSource(); s.buffer=buf; s.connect(ac().destination); cur=s; s.start(0,Math.max(0,a),Math.max(.05,d)); }
+function recBuf(){ const r=SG.rec; if(!r.buf){ r.buf=ac().createBuffer(1,r.data.length,r.sr); r.buf.getChannelData(0).set(r.data); } return r.buf; }
+$('sgList').onclick=e=>{ const R=SG.res; if(!R) return; const a=e.target.closest('[data-ref]'), b=e.target.closest('[data-me]');
+  if(a){ const n=R.notes[+a.dataset.ref]; playSeg(R.song.ok,.1+n.a,n.b-n.a); }
+  if(b){ const n=R.notes[+b.dataset.me]; playSeg(recBuf(),n.a+R.off,n.b-n.a); } };
+$('sgPlayAll').onclick=()=>{ if(SG.rec) playSeg(recBuf(),Math.max(0,SG.res.off-.2),SG.rec.data.length/SG.rec.sr); };
+$('sgAgain').onclick=()=>{ scrollTo({top:0,behavior:'smooth'}); sgRecord(); };
+$('sgRec').onclick=sgRecord;
+
 /* ---------- 前台／後台：網址加 #teacher 進後台 ---------- */
-function route(){ const t=location.hash==='#teacher'; $('teach').hidden=!t; $('stage').hidden=t; $('ctrl').hidden=t; if(t){ stop(); st.tok=0; drawWave(); } scrollTo(0,0); }
+function route(){ const h=location.hash, t=h==='#teacher', g=h==='#sing';
+  if(SG.busy&&!g&&SG.stop) SG.stop();
+  $('teach').hidden=!t; $('stage').hidden=t||g; $('ctrl').hidden=t||g; $('sing').hidden=!g; $('tabs').hidden=t;
+  $('tabGame').classList.toggle('on',!g); $('tabSing').classList.toggle('on',g);
+  if(t||g){ stop(); st.tok=0; } if(t) drawWave(); if(g){ sgFill(); sgDraw(); } scrollTo(0,0); }
 addEventListener('hashchange',route); route();
 
 /* ---------- 啟動 ---------- */
