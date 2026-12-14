@@ -830,24 +830,26 @@ function patternsOf(ns,phs){
 function sgRender(){
   const R=SG.res, ns=R.notes, d=ns.filter(n=>n.cents!==null), phs=phrasesOf(ns); R.phs=phs;
   const score=d.length?Math.round(mean(d.map(n=>Math.max(0,Math.min(1,1-(Math.abs(n.cents)-10)/50))))*100):0;
-  $('sgScore').textContent=d.length?score:'–';
-  $('sgScore').parentElement.style.color=!d.length?'var(--muted)':score>=85?'#2f9e6e':score>=65?'#d9971b':'#ff5a4e';
+  const cover=ns.length?d.length/ns.length:0, few=cover<.5; R.few=few;
+  $('sgScore').textContent=few?'–':score;
+  $('sgScore').parentElement.style.color=few?'var(--muted)':score>=85?'#2f9e6e':score>=65?'#d9971b':'#ff5a4e';
   const sgm=mean(d.map(n=>n.cents)), third=Math.max(2,Math.floor(d.length/3));
   const early=mean(d.slice(0,third).map(n=>n.cents)), late=mean(d.slice(-third).map(n=>n.cents));
   let head=!d.length?'幾乎沒偵測到歌聲':Math.abs(sgm)<10?'整體沒有明顯偏高或偏低':`整體${sgm<0?'偏低':'偏高'}，平均 ${Math.abs(Math.round(sgm))} cents`;
   if(d.length>=6&&late-early<=-15) head+='，越後面越低'; else if(d.length>=6&&late-early>=15) head+='，越後面越高';
+  if(few) head=`只偵測到 ${Math.round(cover*100)}% 的音，不評分`;
   $('sgHead').textContent=head+'。';
   const c=k=>ns.filter(n=>n.cls===k).length;
-  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${ns.length} 個音：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(c('none')>ns.length/2?'。很多音沒偵測到，請靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
+  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${ns.length} 個音：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(few?'。至少要偵測到一半的音才會給分數：請從頭唱到尾、靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
   const worst=phs.filter(p=>p.ab!==null&&p.cls!=='ok').sort((a,b)=>b.ab-a.ab).slice(0,3);
   $('sgTop').innerHTML=worst.length?worst.map(p=>{ const w=p.notes.filter(n=>n.cents!==null).sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents))[0];
     return `<li><strong>${esc(phName(p))}</strong><br>平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}；最不準的是${esc(w.raw!==undefined&&ns.some(q=>q.raw)?'「'+w.syl+'」'+w.name:'第 '+w.m+' 小節的 '+w.name)} ${devTxt(w.cents)}<br><button data-ph="${p.k}">看這句</button></li>`; }).join('')
-    :`<li style="list-style:none;margin-left:-22px">${d.length?'每一句都在 ±15 cents 內，很穩！':'沒有足夠的資料。'}</li>`;
-  const pats=patternsOf(ns,phs);
+    :`<li style="list-style:none;margin-left:-22px">${few?'有唱到的部分沒有明顯問題，唱完整首再看完整的分析。':'每一句都在 ±15 cents 內，很穩！'}</li>`;
+  const pats=few?[]:patternsOf(ns,phs);
   $('sgPat').innerHTML=pats.length?pats.map(p=>p.drift!==undefined
     ?`<div class="pat"><span>${p.name}</span><b class="v c-bad">越唱越${p.drift<0?'低':'高'} ${Math.round(Math.abs(p.drift))}</b><small>${p.n} 個長音，比較同一個音開頭和結尾的音高</small></div>`
     :`<div class="pat"><span>${p.name}</span><b class="v c-${clsOf(Math.round(p.ab))}">${Math.abs(p.sg)>=10?`平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}`:`平均誤差 ${Math.round(p.ab)}`}</b><small>共 ${p.n} 個音</small></div>`).join('')
-    :`<p class="hint" style="margin:0">${d.length>=4?'沒有看到特別容易錯的類型。':'錄到的音太少，無法歸納。'}</p>`;
+    :`<p class="hint" style="margin:0">${few?'錄到的音太少，無法歸納。':'沒有看到特別容易錯的類型。'}</p>`;
   $('sgHeat').innerHTML=phs.map(p=>`<button class="h-${p.cls}" data-ph="${p.k}" style="flex:${(p.b-p.a).toFixed(2)} 1 0" aria-label="第 ${p.m1} 到 ${p.m2} 小節"><span>${p.m1}${p.m2!==p.m1?'–'+p.m2:''}</span><span>${p.ab===null?'?':Math.round(p.ab)}</span></button>`).join('');
   $('sgAll').innerHTML=noteRows(ns);
   sgLyr(-1,ns); sgSel((worst[0]||phs[0]).k);
