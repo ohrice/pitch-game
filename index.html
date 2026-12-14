@@ -14,6 +14,7 @@
    COLOUR and TYPE: 深梅紫夜空、雪白地面、珊瑚紅重點、少量暖黃窗光；標題用霞鶩文楷，內文 Noto Sans TC
    LAYOUT: 上方題目，中間舞台（主角），下方按鈕與老師出題區 */
 :root{color-scheme:light dark;--night:#24142e;--night2:#3a2148;--snow:#f6f1ea;--ink:light-dark(#24142e,#f6f1ea);--bg:light-dark(#f6f1ea,#160c1d);--panel:light-dark(#fff,#24142e);--line:light-dark(#e3d9cf,#3f2a4c);--accent:#ff5a4e;--gold:#ffd36b;--ok:#4fd1a5;--muted:light-dark(#6d5d75,#b9a8c2)}
+@supports not (color:light-dark(#000,#fff)){:root{--ink:#24142e;--bg:#f6f1ea;--panel:#fff;--line:#e3d9cf;--muted:#6d5d75}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -83,9 +84,10 @@ input,select{font:inherit;font-size:16px}
 .sgbox label{display:block;font-weight:500;margin:4px 0 6px}
 .sgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .pwrap[hidden]{display:none}
+.crash{background:#fff1ee;color:#24142e;border:2px solid var(--accent);border-radius:16px;padding:14px 16px;margin-top:14px}.crash[hidden]{display:none}.crash p{margin:6px 0}.crash ul{margin:4px 0 10px;padding-left:20px}.crash button{color:#24142e}
 .chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500;min-height:44px}.chk[hidden]{display:none}.chk input{width:22px;height:22px;accent-color:var(--accent)}
 @media(max-width:600px){.sgrow{grid-template-columns:minmax(0,1fr)}}
-.warn{font-size:14px;background:light-dark(#fff4d6,#3a2c10);border-radius:10px;padding:8px 12px;margin-top:10px}
+.warn{font-size:14px;background:#fff4d6;background:light-dark(#fff4d6,#3a2c10);border-radius:10px;padding:8px 12px;margin-top:10px}
 .lyr span.now{background:var(--gold);color:#24142e}
 .recrow{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
 .recbtn{width:72px;height:72px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:15px;padding:0;box-shadow:0 0 0 6px #ff5a4e33}
@@ -94,10 +96,10 @@ input,select{font:inherit;font-size:16px}
 .recstat{font-size:17px;font-weight:500}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile{border-radius:12px;padding:10px 12px;background:light-dark(#f6f1ea,#1b1022)}
+.tile{border-radius:12px;padding:10px 12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022)}
 .tile b{display:block;font-size:26px;line-height:1.1}.tile small{font-size:13px;color:var(--muted)}
 .c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
-.roll{position:relative;height:260px;margin-top:12px;border-radius:12px;background:light-dark(#f6f1ea,#1b1022);overflow:hidden}
+.roll{position:relative;height:260px;margin-top:12px;border-radius:12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022);overflow:hidden}
 .roll svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -108,14 +110,14 @@ input,select{font:inherit;font-size:16px}
 .nl .dev{font-weight:700;white-space:nowrap}
 .nl .btns{display:flex;gap:6px}
 .sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
-.big{width:96px;height:96px;border-radius:50%;display:grid;place-content:center;text-align:center;background:light-dark(#f6f1ea,#1b1022);border:6px solid currentColor}
+.big{width:96px;height:96px;border-radius:50%;display:grid;place-content:center;text-align:center;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022);border:6px solid currentColor}
 .big b{font-size:34px;line-height:1}.big small{font-size:12px;color:var(--muted)}
 .headline{font-size:18px;font-weight:500;margin:0 0 4px}
 .sh{font-size:17px;margin:22px 0 8px}
 .toplist{margin:0;padding-left:22px}.toplist li{margin-bottom:10px}
 .toplist button{min-height:36px;padding:0 12px;font-size:14px;margin-top:4px;background:transparent;color:inherit;border:1px solid var(--line)}
 .pats{display:grid;gap:8px}
-.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:light-dark(#f6f1ea,#1b1022)}
+.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022)}
 .pat small{grid-column:1/-1;color:var(--muted);font-size:13px}
 .pat b.v{white-space:nowrap}
 .heat{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
@@ -206,7 +208,7 @@ input,select{font:inherit;font-size:16px}
 .back{display:inline-block;margin-bottom:18px;color:var(--accent);font-weight:500;text-decoration:none;min-height:44px;line-height:44px}
 .ed{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
 .ed .hint{font-size:14px;margin:4px 0 10px}
-.wv{position:relative;height:90px;background:light-dark(#f3ece4,#1b1022);border-radius:10px;overflow:hidden}
+.wv{position:relative;height:90px;background:#f3ece4;background:light-dark(#f3ece4,#1b1022);border-radius:10px;overflow:hidden}
 .wv canvas{position:absolute;inset:0;width:100%;height:100%}
 .sel{position:absolute;top:0;bottom:0;background:#ff5a4e40;border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
 .ed input[type=range]{width:100%;accent-color:var(--accent);height:32px}
@@ -217,6 +219,12 @@ input,select{font:inherit;font-size:16px}
 <section class="sing" id="sing" hidden>
   <h1 class="head">跟唱分析：找出唱不準的音</h1>
   <p class="lead">選曲目和聲部，按錄音，從頭唱到尾。唱完會比對你的音高和樂譜，找出最需要練的地方。</p>
+  <div class="crash" id="sgCrash" hidden>
+    <strong>上次錄音中途中斷了</strong>
+    <p>網頁在錄音時被手機關掉，最常見的原因是手機記憶體不夠。可以試試：</p>
+    <ul><li>關掉其他 App（尤其是 LINE、Facebook、相機）再錄</li><li>關掉瀏覽器裡其他分頁</li><li>改用「只放我這一部的旋律」或不加伴奏，比較省記憶體</li><li>還是不行的話，請告訴老師手機型號</li></ul>
+    <button class="sec" id="sgCrashX">知道了</button>
+  </div>
   <div class="sgbox">
     <div class="sgrow">
       <div><label for="sgSong">曲目</label><select id="sgSong" class="pin"></select></div>
@@ -232,7 +240,7 @@ input,select{font:inherit;font-size:16px}
     <div id="sgLyr" hidden></div>
     <div class="recrow">
       <button class="recbtn" id="sgRec" aria-label="開始錄音">錄音</button>
-      <div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。</div><div class="msg" id="sgMsg"></div></div>
+      <div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。錄音時請讓網頁一直開著，不要切到其他 App。</div><div class="msg" id="sgMsg"></div></div>
     </div>
   </div>
   <div class="sgbox" id="sgRes" hidden>
@@ -388,8 +396,8 @@ const INST={piano:'鋼琴',flute:'長笛'};
 /* 伴奏直接算樣本（比 OfflineAudioContext 快很多）：鋼琴＝衰減的基音＋泛音，長笛＝柔和正弦 */
 const SIN=(()=>{ const t=new Float32Array(4097); for(let i=0;i<=4096;i++) t[i]=Math.sin(2*Math.PI*i/4096); return t; })();
 async function synthAcc(acc,bpm){
-  const sr=22050, beat=60/bpm; let end=0; for(const k in acc) for(const n of acc[k]) end=Math.max(end,n[2]+n[1]);
-  const len=Math.ceil(sr*(end*beat+1.2)), y=new Float32Array(len); let cnt=0;
+  const sr=16000, beat=60/bpm; let end=0; for(const k in acc) for(const n of acc[k]) end=Math.max(end,n[2]+n[1]);
+  const len=Math.ceil(sr*(end*beat+1.2)), buf=ac().createBuffer(1,len,sr), y=buf.getChannelData(0); let cnt=0;
   const add=(n,inst)=>{ const t0=Math.round(sr*(.1+n[2]*beat)), d=Math.max(.08,n[1]*beat), f=440*2**((n[0]-69)/12);
     const L=Math.min(len-t0,Math.round(sr*(d+(inst==='piano'?.35:.03)))), inc=f*4096/sr, dN=Math.round(sr*d);
     let ph=0, ph2=0, ph3=0;
@@ -405,8 +413,13 @@ async function synthAcc(acc,bpm){
   };
   for(const k in acc) for(const n of acc[k]){ add(n,k==='flute'?'flute':k==='voice'?'voice':'piano'); if(++cnt%150===0) await wait(0); }
   let pk=0; for(let i=0;i<len;i+=3) pk=Math.max(pk,Math.abs(y[i])); if(pk>.95){ const g=.95/pk; for(let i=0;i<len;i++) y[i]*=g; }
-  const buf=ac().createBuffer(1,len,sr); buf.getChannelData(0).set(y); return buf;
+  return buf;
 }
+function trimCache(keep){ for(const x of songs){ if(x.kind!=='score'||!x.full) continue;
+    if(x!==keep){ x.okP=null; x.okBy={}; x.othP=null; x.othBy={}; x.accP=null; continue; }
+    for(const k of Object.keys(x.okBy)) if(k!==x.part){ delete x.okBy[k]; if(x.okP) delete x.okP[k]; }
+    for(const k of Object.keys(x.othBy)) if(k!==x.part){ delete x.othBy[k]; if(x.othP) delete x.othP[k]; } }
+  if(SG&&SG.rec&&SG.rec.song!==keep){ SG.rec=null; SG.res=null; $('sgRes').hidden=true; } }
 function accOf(s){ if(!s.accomp) return Promise.resolve(null); return s.accP=s.accP||synthAcc(s.accomp,s.bpm); }
 function noteLabel(ns,k){ const x=ns[k];
   if(ns.some(y=>y[2])){ let syl=x[2]; if(!syl){ syl='—'; for(let i=k;i>=0;i--) if(ns[i][2]){ syl=ns[i][2]+'～'; break; } } return {long:`第 ${x[3]} 小節「${syl}」${x[4]}`,short:`「${syl}」`,syl}; }
@@ -731,7 +744,7 @@ $('sgSong').onchange=()=>{ partUI(); sgLyr(-1); sgPrefetch(); };
 function accOn(s){ return !!(s&&s.accomp&&$('sgMode').value!=='cue'&&$('sgAcc').checked); }
 function accUI(){ const s=sgCur(), show=!!(s&&s.accomp)&&$('sgMode').value!=='cue'; $('sgAccW').hidden=!show;
   if(s&&s.accomp) $('sgAccT').textContent=`加入伴奏（${Object.keys(s.accomp).map(k=>INST[k]||k).join('、')}）`; }
-function sgPrefetch(){ accUI(); const s=sgCur(); if(!s||location.hash!=='#sing'||SG.busy) return; okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='choir'||v==='others') return othOf(s); }).then(()=>{ if(accOn(s)) return accOf(s); }).catch(()=>{}); }
+function sgPrefetch(){ accUI(); const s=sgCur(); if(!s||location.hash!=='#sing'||SG.busy) return; trimCache(s); okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='choir'||v==='others') return othOf(s); }).then(()=>{ if(accOn(s)) return accOf(s); }).catch(()=>{}); }
 $('sgAcc').onchange=sgPrefetch;
 function sgWarn(){ accUI(); const v=$('sgMode').value; $('sgWarn').textContent=v==='cue'?'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲（不放伴奏，免得被麥克風錄進去）。':v==='others'?'請戴耳機。耳機裡只有其他聲部，你要自己唱好自己這一部，最接近真的合唱。':v==='choir'?'請戴耳機。耳機裡有全部聲部，你這一部也在裡面，可以跟著唱。':'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。'; }
 $('sgMode').onchange=()=>{ sgWarn(); sgPrefetch(); };
@@ -741,18 +754,25 @@ async function sgRecord(){
   if(SG.busy){ if(SG.stop) SG.stop(); return; }
   const s=sgCur(), m=$('sgMsg'); if(!s) return; m.textContent='';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ m.textContent='這個瀏覽器不能錄音。請用 Chrome 或 Safari 打開（LINE 裡的瀏覽器常常不行）。'; return; }
-  const c=ac(); stop();
+  const c=ac(); stop(); trimCache(s); SG.rec=null; SG.res=null;
   const mode=$('sgMode').value; let own=null, oth=null;
   $('sgRec').disabled=true; $('sgStat').textContent='準備伴唱中…';
   let accB=null; try{ own=await okOf(s); if(mode==='choir'||mode==='others') oth=await othOf(s); if(accOn(s)) accB=await accOf(s); }catch(e){}
   $('sgRec').disabled=false;
   try{ SG.mic=SG.mic||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
   catch(e){ $('sgStat').textContent=''; m.textContent='沒有拿到麥克風權限。請在瀏覽器的網站設定允許使用麥克風，再按一次錄音。'; return; }
-  SG.busy=true; $('sgRec').textContent='停止'; $('sgRec').classList.add('on'); $('sgRes').hidden=true;
+  SG.busy=true; SG.why=''; $('sgRec').textContent='停止'; $('sgRec').classList.add('on'); $('sgRes').hidden=true;
+  let wl=null; try{ if(navigator.wakeLock) wl=await navigator.wakeLock.request('screen'); }catch(e){}
+  try{ localStorage.setItem('pitch-rec',String(Date.now())); }catch(e){}
+  const onHide=()=>{ if(document.hidden&&SG.busy){ SG.why='hidden'; if(SG.stop) SG.stop(); } };
+  document.addEventListener('visibilitychange',onHide);
+  const trk=SG.mic.getAudioTracks()[0], onEnd=()=>{ if(SG.busy){ SG.why='mic'; if(SG.stop) SG.stop(); } }; if(trk) trk.addEventListener('ended',onEnd);
+  c.onstatechange=()=>{ if(SG.busy&&c.state!=='running'){ SG.why='audio'; if(SG.stop) SG.stop(); } };
   const ns=s.notes, beat=60/s.bpm, lead=3*beat, dur=endOf(ns)*beat;
   const src=c.createMediaStreamSource(SG.mic), proc=c.createScriptProcessor(4096,1,1), z=c.createGain(); z.gain.value=0;
-  const chunks=[]; let t0=null;
-  proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  const chunks=[]; let t0=null; const D=c.sampleRate>=40000?3:c.sampleRate>=24000?2:1;
+  proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; const x=e.inputBuffer.getChannelData(0), y=new Float32Array(Math.floor(x.length/D));
+    for(let i=0,j=0;i<y.length;i++,j+=D){ let a=0; for(let q=0;q<D;q++) a+=x[j+q]; y[i]=a/D; } chunks.push(y); };
   src.connect(proc); proc.connect(z); z.connect(c.destination);
   const T=c.currentTime+.4, S=T+lead;
   for(let k=0;k<3;k++) clickAt(c,T+k*beat,k===0,.5);
@@ -779,14 +799,23 @@ async function sgRecord(){
   cancelAnimationFrame(raf); SG.stop=null;
   for(const b2 of mels){ try{ b2.stop(); }catch(e){} }
   proc.onaudioprocess=null; try{ src.disconnect(); proc.disconnect(); z.disconnect(); }catch(e){}
+  document.removeEventListener('visibilitychange',onHide); if(trk) trk.removeEventListener('ended',onEnd); c.onstatechange=null;
+  try{ if(wl) wl.release(); }catch(e){}
   SG.busy=false; $('sgRec').textContent='錄音'; $('sgRec').classList.remove('on'); sgLyr(-1);
-  const n=chunks.reduce((a,x)=>a+x.length,0); if(!n||t0===null){ $('sgStat').textContent='沒有錄到聲音，請再試一次。'; return; }
-  const data=new Float32Array(n); let o=0; for(const x of chunks){ data.set(x,o); o+=x.length; }
-  SG.rec={data,sr:c.sampleRate,base:S-t0,song:s,mode,part:s.part,notes:ns.map(x=>x.slice()),okBuf:own};
+  if(SG.why){ try{ SG.mic.getTracks().forEach(t2=>t2.stop()); }catch(e){} SG.mic=null;
+    m.textContent=SG.why==='hidden'?'錄音中斷了：剛剛離開了這個畫面（切換 App、螢幕關閉或跳出通知）。錄音時請讓網頁一直開在最上面。':
+      SG.why==='mic'?'錄音中斷了：麥克風被其他 App 拿走（例如來電或語音訊息）。':'錄音中斷了：手機暫停了聲音（例如來電或鬧鐘）。'; }
+  const n=chunks.reduce((a,x)=>a+x.length,0); if(!n||t0===null){ $('sgStat').textContent='沒有錄到聲音，請再試一次。'; try{ localStorage.removeItem('pitch-rec'); }catch(e){} return; }
+  const data=new Float32Array(n); let o=0; for(const x of chunks){ data.set(x,o); o+=x.length; } chunks.length=0;
+  SG.rec={data,sr:c.sampleRate/D,base:S-t0,song:s,mode,part:s.part,notes:ns.map(x=>x.slice()),okBuf:own};
   $('sgStat').textContent='分析中…'; await wait(30);
-  try{ await sgAnalyze(); $('sgStat').textContent='分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
+  try{ await sgAnalyze(); $('sgStat').textContent=SG.why?'已分析中斷前錄到的部分。':'分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
   catch(e){ $('sgStat').textContent='分析失敗，請再錄一次。'; }
+  try{ localStorage.removeItem('pitch-rec'); }catch(e){}
 }
+/* 上次錄音中途網頁被關掉（多半是記憶體不夠） */
+(()=>{ let t3=0; try{ t3=+localStorage.getItem('pitch-rec')||0; localStorage.removeItem('pitch-rec'); }catch(e){}
+  if(t3&&Date.now()-t3<30*60*1000){ const box=$('sgCrash'); box.hidden=false; if(location.hash!=='#sing') location.hash='#sing'; } })();
 /* YIN 音高偵測：降到約 24kHz、30ms 視窗；只算有音符的時段，音域依聲部（可低八度） */
 async function pitchTrack(x,sr,o){
   const d=sr>32000?2:1, y=new Float32Array(Math.floor(x.length/d));
@@ -932,6 +961,7 @@ $('sgPhMe').onclick=()=>{ const R=SG.res, p=R&&R.phs[R.sel]; if(p) playSeg(recBu
 $('sgPlayAll').onclick=()=>{ if(SG.rec) playSeg(recBuf(),Math.max(0,SG.res.off-.2),SG.rec.data.length/SG.rec.sr); };
 $('sgAgain').onclick=()=>{ scrollTo({top:0,behavior:'smooth'}); sgRecord(); };
 $('sgRec').onclick=sgRecord;
+$('sgCrashX').onclick=()=>{ $('sgCrash').hidden=true; };
 
 /* ---------- 前台／後台：網址加 #teacher 進後台 ---------- */
 function route(){ const h=location.hash, t=h==='#teacher', g=h==='#sing';
