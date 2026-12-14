@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>誰走音了？合唱音準訓練</title>
-<meta name="description" content="一個合唱團音準聽力訓練小遊戲，內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音；還有跟唱錄音、逐音音準分析：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
+<meta name="description" content="一個合唱團音準聽力訓練小遊戲，支援多聲部（Soprano、Mezzo、Alto），內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音；還有跟唱錄音、逐音音準分析：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,6 +31,9 @@ input,select{font:inherit;font-size:16px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:0 auto;font-size:14px;color:#d9c9e2}
 .top select{background:#ffffff14;color:var(--snow);border:1px solid #ffffff33;border-radius:999px;padding:8px 14px;max-width:62%}
 .top select option{color:#222}
+.top select[hidden]{display:none}
+#partSel{max-width:36%}
+#songSel{margin-left:auto}
 .q{text-align:center;padding:18px 8px 6px;min-height:118px}
 .q h1{font-size:clamp(28px,6vw,44px);color:var(--gold)}
 .q .sub{font-size:17px;margin-top:8px;color:var(--snow);min-height:1.6em}
@@ -79,6 +82,7 @@ input,select{font:inherit;font-size:16px}
 .sgbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .sgbox label{display:block;font-weight:500;margin:4px 0 6px}
 .sgrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pwrap[hidden]{display:none}
 @media(max-width:600px){.sgrow{grid-template-columns:minmax(0,1fr)}}
 .warn{font-size:14px;background:light-dark(#fff4d6,#3a2c10);border-radius:10px;padding:8px 12px;margin-top:10px}
 .lyr span.now{background:var(--gold);color:#24142e}
@@ -102,12 +106,30 @@ input,select{font:inherit;font-size:16px}
 .nl .who b{font-size:16px}.nl .who small{display:block;font-size:13px;color:var(--muted)}
 .nl .dev{font-weight:700;white-space:nowrap}
 .nl .btns{display:flex;gap:6px}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.big{width:96px;height:96px;border-radius:50%;display:grid;place-content:center;text-align:center;background:light-dark(#f6f1ea,#1b1022);border:6px solid currentColor}
+.big b{font-size:34px;line-height:1}.big small{font-size:12px;color:var(--muted)}
+.headline{font-size:18px;font-weight:500;margin:0 0 4px}
+.sh{font-size:17px;margin:22px 0 8px}
+.toplist{margin:0;padding-left:22px}.toplist li{margin-bottom:10px}
+.toplist button{min-height:36px;padding:0 12px;font-size:14px;margin-top:4px;background:transparent;color:inherit;border:1px solid var(--line)}
+.pats{display:grid;gap:8px}
+.pat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:light-dark(#f6f1ea,#1b1022)}
+.pat small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.pat b.v{white-space:nowrap}
+.heat{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.heat button{min-width:40px;min-height:52px;padding:4px 2px;border-radius:8px;color:#fff;font-size:12px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;border:3px solid transparent}
+.heat button.cur{border-color:var(--ink)}
+.heat .h-ok{background:#2f9e6e}.heat .h-warn{background:#d9971b}.heat .h-bad{background:#ff5a4e}.heat .h-none{background:#9a8ca2}
+.detail{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.detail h4{margin:0;font-size:16px}
+.all{margin-top:16px}.all summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:500}
 .nl button{min-height:40px;padding:0 10px;font-size:14px;background:transparent;color:inherit;border:1px solid var(--line)}
 </style>
 <nav class="tabs" id="tabs"><a href="#" id="tabGame">誰走音了</a><a href="#sing" id="tabSing">跟唱分析</a></nav>
 <section class="stage" id="stage">
   <div class="snow"></div>
-  <div class="top"><span>合唱音準訓練</span><select id="songSel" aria-label="選擇曲目"></select></div>
+  <div class="top"><select id="partSel" class="partSel" aria-label="選擇聲部" hidden></select><select id="songSel" aria-label="選擇曲目"></select></div>
   <div class="q" aria-live="polite">
     <h1 id="h">誰走音了？</h1>
     <div class="sub" id="sub">四位團員會輪流唱同一句，其中一位走音。</div>
@@ -193,31 +215,43 @@ input,select{font:inherit;font-size:16px}
 
 <section class="sing" id="sing" hidden>
   <h1 class="head">跟唱分析：找出唱不準的音</h1>
-  <p class="lead">選一段，按錄音，跟著旋律唱。唱完會逐音比對你的音高和樂譜，標出偏高、偏低多少 cents。</p>
+  <p class="lead">選曲目和聲部，按錄音，從頭唱到尾。唱完會比對你的音高和樂譜，找出最需要練的地方。</p>
   <div class="sgbox">
     <div class="sgrow">
-      <div><label for="sgSong">曲目／段落</label><select id="sgSong" class="pin"></select></div>
+      <div><label for="sgSong">曲目</label><select id="sgSong" class="pin"></select></div>
+      <div class="pwrap" hidden><label for="sgPart">我唱的聲部</label><select id="sgPart" class="pin partSel"></select></div>
       <div><label for="sgMode">伴唱方式</label><select id="sgMode" class="pin">
-        <option value="melody">戴耳機：跟著旋律一起唱（推薦）</option>
+        <option value="melody">戴耳機：放我這一部的旋律（推薦）</option>
+        <option value="choir">戴耳機：全部聲部一起唱</option>
+        <option value="others">戴耳機：只放其他聲部（自己唱自己的）</option>
         <option value="cue">不戴耳機：只給起音和拍子</option></select></div>
     </div>
     <div class="warn" id="sgWarn">請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。</div>
-    <div class="lyr" id="sgLyr" style="margin-top:14px"></div>
+    <div id="sgLyr" hidden></div>
     <div class="recrow">
       <button class="recbtn" id="sgRec" aria-label="開始錄音">錄音</button>
-      <div><div class="recstat" id="sgStat">先預備一小節（3 拍），再開始唱。</div><div class="msg" id="sgMsg"></div></div>
+      <div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。</div><div class="msg" id="sgMsg"></div></div>
     </div>
   </div>
   <div class="sgbox" id="sgRes" hidden>
-    <strong>分析結果</strong>
-    <div class="tiles" id="sgTiles"></div>
-    <div class="roll"><svg id="sgRoll" aria-label="音高對照圖"></svg></div>
-    <div class="legend"><span><i style="background:#8a7a92"></i>樂譜的音</span><span><i style="background:#2f9e6e"></i>準（±15 cents 內）</span><span><i style="background:#e0a02a"></i>稍偏（15–30）</span><span><i style="background:#ff5a4e"></i>不準（超過 30）</span></div>
-    <div id="sgWorst"></div>
+    <div class="sum"><div class="big"><b id="sgScore">–</b><small>音準分數</small></div><div><p class="headline" id="sgHead"></p><p class="hint" id="sgCounts"></p></div></div>
+    <h3 class="sh">需要練的地方</h3>
+    <ol class="toplist" id="sgTop"></ol>
+    <h3 class="sh">容易出錯的類型</h3>
+    <div class="pats" id="sgPat"></div>
+    <h3 class="sh">整首曲子</h3>
+    <div class="heat" id="sgHeat"></div>
+    <p class="hint" style="margin:6px 0 0">每一格是一句：上面是小節，下面是平均誤差（cents）。點一格看那一句的細節。</p>
+    <div class="detail" id="sgDetail">
+      <h4 id="sgPh"></h4>
+      <div class="roll"><svg id="sgRoll" aria-label="音高對照圖"></svg></div>
+      <div class="legend"><span><i style="background:#8a7a92"></i>樂譜的音</span><span><i style="background:#2f9e6e"></i>準 ±15 內</span><span><i style="background:#e0a02a"></i>稍偏 15–30</span><span><i style="background:#ff5a4e"></i>不準 超過 30</span></div>
+      <div class="row2"><button class="sec" id="sgPhRef">▶ 標準這句</button><button class="sec" id="sgPhMe">▶ 我唱的這句</button></div>
+      <ul class="nl" id="sgList"></ul>
+    </div>
+    <details class="all"><summary>展開全部音的列表</summary><ul class="nl" id="sgAll"></ul></details>
     <div class="row2"><button class="sec" id="sgPlayAll">▶ 聽整段錄音</button><button class="sec" id="sgAgain">再錄一次</button></div>
-    <p class="hint" style="margin:14px 0 0">每個音的偏差（單位：cents，100 cents＝半音）</p>
-    <ul class="nl" id="sgList"></ul>
-    <p class="hint">偵測時會把你唱的音換到同一個八度來比，所以男生低八度唱也能分析。分析看的是每個音中段的音高，起音和換音的滑動不計分。</p>
+    <p class="hint">偏差單位是 cents（100 cents＝半音）。分析時會把你唱的音換到同一個八度來比，所以低八度唱也可以；只看每個音中段的音高，起音和換音的滑動不計分。</p>
   </div>
 </section>
 <section class="teach" id="teach" hidden>
@@ -228,6 +262,7 @@ input,select{font:inherit;font-size:16px}
     <p class="hint">先選 flat 或 sharp 和差多少，再點要走音的音符；同一個音再點一次就取消。可以指定好幾個，每個音的 flat／sharp 可以不同。遊戲每輪會從你指定的音裡挑一個；都不指定就是隨機。存檔後記得到下方下載新檔案給學生。</p>
     <label for="pSong">曲目／段落</label>
     <select id="pSong" class="pin"></select>
+    <div class="pwrap" hidden><label for="pPart">聲部</label><select id="pPart" class="pin partSel"></select></div>
     <div class="seg" role="radiogroup" aria-label="flat 或 sharp">
       <button type="button" id="pFlat" class="on" role="radio" aria-checked="true">♭ Flat 偏低</button>
       <button type="button" id="pSharp" role="radio" aria-checked="false">♯ Sharp 偏高</button>
@@ -311,53 +346,77 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 /* ---------- 從樂譜合成人聲：notes = [midi, 拍數, 歌詞, 小節, 音名] ---------- */
 const DEMO=[[67,1.5,'Si',1,'G4'],[69,.5,'',1,'A4'],[67,1,'lent',1,'G4'],[64,3,'night',2,'E4'],[67,1.5,'ho',3,'G4'],[69,.5,'',3,'A4'],[67,1,'ly',3,'G4'],[64,3,'night',4,'E4']];
-async function synth(MEL,bpm,fn){
-  const sr=44100, beat=60/bpm, tot=MEL.reduce((a,n)=>a+n[1],0)*beat+.6;
+function startsOf(MEL){ let acc=0; return MEL.map(n=>{ const s0=(n[6]!==undefined&&n[6]!==null)?n[6]:acc; acc=s0+n[1]; return s0; }); }
+function endOf(MEL){ const S0=startsOf(MEL); return Math.max(0,...MEL.map((n,i)=>S0[i]+n[1])); }
+async function synth(MEL,bpm,fn,opt){
+  const vol=(opt&&opt.vol)||1, lite=opt&&opt.lite, S0=startsOf(MEL);
+  const sr=22050, beat=60/bpm, tot=endOf(MEL)*beat+.6;
   const o=new OfflineAudioContext(1,Math.ceil(sr*tot),sr);
   const lp=o.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1600; lp.Q.value=.7; lp.connect(o.destination);
-  let t=.1;
-  MEL.forEach(([m,b],i)=>{
+  MEL.forEach(([m,b],i)=>{ const t=.1+S0[i]*beat;
     const d=b*beat, f=440*2**((m-69)/12)*2**((fn(i)||0)/1200);
     const g=o.createGain(); g.connect(lp);
-    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22,t+.06); g.gain.setValueAtTime(.2,t+d-.08); g.gain.linearRampToValueAtTime(0,t+d);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.22*vol,t+.06); g.gain.setValueAtTime(.2*vol,t+d-.08); g.gain.linearRampToValueAtTime(0,t+d);
+    if(lite){ const os=o.createOscillator(); os.type='triangle'; os.frequency.value=f; const og=o.createGain(); og.gain.value=1.1; os.connect(og); og.connect(g); os.start(t); os.stop(t+d); return; }
     const vib=o.createOscillator(), vg=o.createGain(); vib.frequency.value=5.4; vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(f*.006,t+Math.min(.5,d));
     vib.connect(vg);
-    [['sawtooth',1,.5],['triangle',2,.35],['sine',1,.6]].forEach(([ty,mul,amp])=>{
+    [['sawtooth',1,.55],['sine',1,.75]].forEach(([ty,mul,amp])=>{
       const os=o.createOscillator(), og=o.createGain(); os.type=ty; os.frequency.value=f*mul; og.gain.value=amp;
       vg.connect(os.frequency); os.connect(og); og.connect(g); os.start(t); os.stop(t+d);
     });
-    vib.start(t); vib.stop(t+d); t+=d;
+    vib.start(t); vib.stop(t+d);
   });
   return o.startRendering();
 }
-async function scoreSong(name,notes,bpm,src){ return {name,notes,bpm,kind:'score',ok:await synth(notes,bpm,()=>0),wrongs:[],src}; }
+let CUR_PART='mezzo'; try{ CUR_PART=localStorage.getItem('pitch-part')||'mezzo'; }catch(e){}
+const PART_LABEL={soprano:'Soprano 女高音',mezzo:'Mezzo 女中音',alto:'Alto 女低音'};
+const partName=k=>PART_LABEL[k]||k;
+function scoreSong(name,parts,bpm,src,game){ const keys=Object.keys(parts);
+  return {name,parts,keys,bpm,kind:'score',wrongs:[],src,game:game!==false,okBy:{},othBy:{},
+    get part(){ return keys.includes(CUR_PART)?CUR_PART:keys[0]; },
+    get notes(){ return parts[this.part]; },
+    get ok(){ return this.okBy[this.part]; },
+    get hasLyr(){ return this.notes.some(n=>n[2]); }}; }
+function okOf(s){ if(s.kind!=='score') return Promise.resolve(s.ok); const k=s.part; s.okP=s.okP||{};
+  return s.okP[k]=s.okP[k]||synth(s.parts[k],s.bpm,()=>0).then(b=>s.okBy[k]=b); }
+function othOf(s){ if(s.kind!=='score'||s.keys.length<2) return Promise.resolve(null); const k=s.part; s.othP=s.othP||{};
+  return s.othP[k]=s.othP[k]||(()=>{ const m=[]; for(const q of s.keys) if(q!==k) m.push(...s.parts[q]); return synth(m,s.bpm,()=>0,{vol:.6,lite:true}).then(b=>s.othBy[k]=b); })(); }
+function noteLabel(ns,k){ const x=ns[k];
+  if(ns.some(y=>y[2])){ let syl=x[2]; if(!syl){ syl='—'; for(let i=k;i>=0;i--) if(ns[i][2]){ syl=ns[i][2]+'～'; break; } } return {long:`第 ${x[3]} 小節「${syl}」${x[4]}`,short:`「${syl}」`,syl}; }
+  let j=0; for(let i=k;i>=0&&ns[i][3]===x[3];i--) j++; return {long:`第 ${x[3]} 小節第 ${j} 個音 ${x[4]}`,short:`${x[4]} `,syl:x[4]}; }
+function chip(ns,x){ return ns.some(y=>y[2])?[x[2]||'–',x[4]]:[x[4],String(x[3])]; }
 async function scoreWrong(){
   const n=song.notes, pk=picksFor(song);
   let k, c;
   if(pk.length){ let j; do{ j=Math.floor(Math.random()*pk.length); }while(pk.length>1&&pk[j].i===st.lastK); k=pk[j].i; c=pk[j].c; }
   else{ c=(Math.random()<.5?-1:1)*30; do{ k=Math.floor(Math.random()*n.length); }while(n.length>1&&k===st.lastK); }
-  st.lastK=k;
-  const syl=n[k][2]||lastSyl(k);
-  return {buf:await synth(n,song.bpm,i=>i===k?c:0),cents:0,label:`第 ${n[k][3]} 小節「${syl}」${n[k][4]} ${dirTxt(c)}`,short:`「${syl}」${dirTxt(c)}`,idx:k,dir:c};
+  st.lastK=k; const L=noteLabel(n,k);
+  return {buf:await synth(n,song.bpm,i=>i===k?c:0),cents:0,label:`${L.long} ${dirTxt(c)}`,short:`${L.short}${dirTxt(c)}`,idx:k,dir:c};
 }
 function lastSyl(k){ const n=song.notes; for(let i=k;i>=0;i--) if(n[i][2]) return n[i][2]+'～'; return '—'; }
 function lyr(mark){
   const el=$('lyr'); if(!song||song.kind!=='score'){ el.innerHTML=''; return; }
   el.innerHTML=song.notes.map((x,i)=>{ const on=mark&&(mark.idx===i||mark.idx===-1);
-    return `<span class="${on?'bad':''}"><b>${esc(x[2]||'–')}</b><small>${on?(mark.dir<0?'↓ ':'↑ '):''}${esc(x[4])}</small></span>`; }).join('');
+    const [b1,b2]=chip(song.notes,x); return `<span class="${on?'bad':''}"><b>${esc(b1)}</b><small>${on?(mark.dir<0?'↓':'↑')+Math.abs(mark.dir):esc(b2)}</small></span>`; }).join('');
 }
 
 /* ---------- 音檔來源：網頁內建 songs.json、本機上傳 ---------- */
 async function decode(blob){ const ab=await blob.arrayBuffer(); return await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej)); }
 async function loadShared(){
   try{
-    const j={"songs": [{"name": "Miserere mei", "bpm": 90, "notes": [[69, 0.5, "mi", 1, "A4"], [71, 0.5, "", 1, "B4"], [72, 0.5, "sit", 1, "C5"], [74, 0.5, "de", 1, "D5"], [72, 0.5, "cae", 2, "C5"], [71, 0.5, "", 2, "B4"], [69, 0.5, "lo", 2, "A4"], [71, 1.0, "mi", 2, "B4"], [71, 0.5, "sit", 2, "B4"], [72, 1.0, "de", 3, "C5"], [71, 1.0, "cae", 3, "B4"], [70, 1.0, "", 3, "B♭4"], [69, 1.0, "", 4, "A4"], [68, 1.0, "lo", 4, "G♯4"], [69, 1.0, "et", 4, "A4"], [71, 1.0, "", 5, "B4"], [72, 1.0, "et", 5, "C5"], [73, 2.0, "", 5, "C♯5"], [74, 1.0, "li", 6, "D5"], [75, 2.0, "be", 6, "E♭5"], [76, 2.0, "ra", 7, "E5"], [75, 1.0, "vit", 8, "D♯5"], [76, 3, "me", 8, "E5"]], "sections": [{"name": "全曲（約 16 秒）", "from": 0, "to": 22}, {"name": "第 1–2 小節　mi-sit de cae-lo", "from": 0, "to": 7}, {"name": "第 2–4 小節　mi-sit de cae-lo", "from": 8, "to": 13}, {"name": "第 4–6 小節　et … et", "from": 14, "to": 17}, {"name": "第 6–9 小節　li-be-ra-vit me", "from": 18, "to": 22}]}]}, out=[];
+    const j={"songs":[{"name":"自由飛翔","bpm":152,"mstart":{"1":0,"2":4,"3":8,"4":12,"5":16,"6":20,"7":24,"8":28,"9":32,"10":36,"11":40,"12":44,"13":48,"14":52,"15":56,"16":60,"17":64,"18":68,"19":72,"20":76,"21":80,"22":84,"23":88,"24":92,"25":96,"26":100,"27":104,"28":108,"29":112,"30":116,"31":120,"32":124,"33":128,"34":132,"35":136,"36":140,"37":144,"38":148,"39":152,"40":156,"41":160,"42":164,"43":168,"44":172,"45":176,"46":180,"47":184,"48":188,"49":192,"50":196,"51":200,"52":204,"53":208,"54":212,"55":216,"56":220,"57":224,"58":228,"59":232,"60":236,"61":240,"62":244,"63":248,"64":252,"65":256,"66":260,"67":264,"68":268,"69":272,"70":276,"71":280,"72":284,"73":288,"74":292,"75":296,"76":300,"77":304,"78":308,"79":312,"80":316,"81":320,"82":324,"83":328,"84":332,"85":336,"86":340,"87":344,"88":348,"89":352,"90":356,"91":360,"92":364,"93":368,"94":372,"95":376,"96":380,"97":384,"98":388,"99":392,"100":396,"101":400,"102":404,"103":408,"104":412,"105":416,"106":420,"107":424,"108":428,"109":432,"110":436,"111":440,"112":444,"113":448,"114":452,"115":456,"116":460,"117":464,"118":468,"119":472,"120":476,"121":480,"122":484,"123":488,"124":492,"125":496},"parts":{"soprano":[[60,1.0,"",9,"C4",1,33.0],[64,1.0,"",9,"E4",0,34.0],[65,1.0,"",9,"F4",0,35.0],[67,1.0,"",10,"G4",0,36.0],[67,1.0,"",10,"G4",0,37.0],[74,1.0,"",10,"D5",0,38.0],[71,1.0,"",10,"B4",0,39.0],[72,5.0,"",11,"C5",0,40.0],[64,1.0,"",12,"E4",0,45.0],[65,1.0,"",12,"F4",0,46.0],[67,1.0,"",12,"G4",0,47.0],[69,6.0,"",13,"A4",0,48.0],[65,1.5,"",14,"F4",0,54.0],[64,0.5,"",14,"E4",0,55.5],[62,8.0,"",15,"D4",0,56.0],[60,1.0,"",17,"C4",1,65.0],[64,1.0,"",17,"E4",0,66.0],[65,1.0,"",17,"F4",0,67.0],[67,1.0,"",18,"G4",0,68.0],[67,1.0,"",18,"G4",0,69.0],[74,1.0,"",18,"D5",0,70.0],[71,1.0,"",18,"B4",0,71.0],[72,5.0,"",19,"C5",0,72.0],[64,1.0,"",20,"E4",0,77.0],[65,1.0,"",20,"F4",0,78.0],[67,1.0,"",20,"G4",0,79.0],[69,6.0,"",21,"A4",0,80.0],[69,1.0,"",22,"A4",0,86.0],[74,1.0,"",22,"D5",0,87.0],[71,8.0,"",23,"B4",0,88.0],[72,1.0,"",25,"C5",1,98.0],[72,1.0,"",25,"C5",0,99.0],[72,1.0,"",26,"C5",0,100.0],[71,1.0,"",26,"B4",0,101.0],[69,1.0,"",26,"A4",0,102.0],[72,1.0,"",26,"C5",0,103.0],[67,8.0,"",27,"G4",0,104.0],[72,1.0,"",29,"C5",1,114.0],[72,1.0,"",29,"C5",0,115.0],[72,1.0,"",30,"C5",0,116.0],[71,1.0,"",30,"B4",0,117.0],[69,1.0,"",30,"A4",0,118.0],[72,1.0,"",30,"C5",0,119.0],[67,8.0,"",31,"G4",0,120.0],[60,1.0,"",33,"C4",1,129.0],[64,1.0,"",33,"E4",0,130.0],[65,1.0,"",33,"F4",0,131.0],[67,1.0,"",34,"G4",0,132.0],[67,1.0,"",34,"G4",0,133.0],[74,1.0,"",34,"D5",0,134.0],[71,1.0,"",34,"B4",0,135.0],[72,5.0,"",35,"C5",0,136.0],[64,1.0,"",36,"E4",0,141.0],[65,1.0,"",36,"F4",0,142.0],[67,1.0,"",36,"G4",0,143.0],[69,3.0,"",37,"A4",0,144.0],[74,1.0,"",37,"D5",0,147.0],[71,3.0,"",38,"B4",0,148.0],[72,1.0,"",38,"C5",0,151.0],[72,4.0,"",39,"C5",0,152.0],[60,1.0,"",47,"C4",1,185.0],[64,1.0,"",47,"E4",0,186.0],[65,1.0,"",47,"F4",0,187.0],[67,1.0,"",48,"G4",0,188.0],[67,1.0,"",48,"G4",0,189.0],[74,1.0,"",48,"D5",0,190.0],[71,1.0,"",48,"B4",0,191.0],[72,5.0,"",49,"C5",0,192.0],[64,1.0,"",50,"E4",0,197.0],[65,1.0,"",50,"F4",0,198.0],[67,1.0,"",50,"G4",0,199.0],[69,6.0,"",51,"A4",0,200.0],[65,1.0,"",52,"F4",0,206.0],[64,1.0,"",52,"E4",0,207.0],[62,8.0,"",53,"D4",0,208.0],[60,1.0,"",55,"C4",1,217.0],[64,1.0,"",55,"E4",0,218.0],[65,1.0,"",55,"F4",0,219.0],[67,1.0,"",56,"G4",0,220.0],[67,1.0,"",56,"G4",0,221.0],[74,1.0,"",56,"D5",0,222.0],[71,1.0,"",56,"B4",0,223.0],[72,5.0,"",57,"C5",0,224.0],[64,1.0,"",58,"E4",0,229.0],[65,1.0,"",58,"F4",0,230.0],[67,1.0,"",58,"G4",0,231.0],[69,6.0,"",59,"A4",0,232.0],[69,1.0,"",60,"A4",0,238.0],[74,1.0,"",60,"D5",0,239.0],[71,8.0,"",61,"B4",0,240.0],[72,1.0,"",63,"C5",1,250.0],[72,1.0,"",63,"C5",0,251.0],[72,1.0,"",64,"C5",0,252.0],[71,1.0,"",64,"B4",0,253.0],[69,1.0,"",64,"A4",0,254.0],[72,1.0,"",64,"C5",0,255.0],[67,8.0,"",65,"G4",0,256.0],[72,1.0,"",67,"C5",1,266.0],[72,1.0,"",67,"C5",0,267.0],[72,1.0,"",68,"C5",0,268.0],[71,1.0,"",68,"B4",0,269.0],[69,1.5,"",68,"A4",0,270.0],[72,0.5,"",68,"C5",0,271.5],[67,8.0,"",69,"G4",0,272.0],[60,1.0,"",71,"C4",1,281.0],[64,1.0,"",71,"E4",0,282.0],[65,1.0,"",71,"F4",0,283.0],[67,1.0,"",72,"G4",0,284.0],[67,1.0,"",72,"G4",0,285.0],[74,1.0,"",72,"D5",0,286.0],[71,1.0,"",72,"B4",0,287.0],[72,5.0,"",73,"C5",0,288.0],[64,1.0,"",74,"E4",0,293.0],[65,1.0,"",74,"F4",0,294.0],[67,1.0,"",74,"G4",0,295.0],[69,3.0,"",75,"A4",0,296.0],[74,1.0,"",75,"D5",0,299.0],[71,3.0,"",76,"B4",0,300.0],[72,1.0,"",76,"C5",0,303.0],[72,4.0,"",77,"C5",0,304.0],[69,1.0,"",87,"A4",1,345.0],[72,1.0,"",87,"C5",0,346.0],[74,1.0,"",87,"D5",0,347.0],[76,1.0,"",88,"E5",0,348.0],[72,1.0,"",88,"C5",0,349.0],[71,1.0,"",88,"B4",0,350.0],[67,1.0,"",88,"G4",0,351.0],[65,6.0,"",89,"F4",0,352.0],[69,1.0,"",90,"A4",0,358.0],[69,1.0,"",90,"A4",0,359.0],[70,8.0,"",91,"B♭4",0,360.0],[69,1.0,"",95,"A4",1,377.0],[72,1.0,"",95,"C5",0,378.0],[74,1.0,"",95,"D5",0,379.0],[76,1.0,"",96,"E5",0,380.0],[72,1.0,"",96,"C5",0,381.0],[71,1.0,"",96,"B4",0,382.0],[67,1.0,"",96,"G4",0,383.0],[65,6.0,"",97,"F4",0,384.0],[69,1.0,"",98,"A4",0,390.0],[74,1.0,"",98,"D5",0,391.0],[71,8.0,"",99,"B4",0,392.0],[72,1.0,"",101,"C5",1,402.0],[72,1.0,"",101,"C5",0,403.0],[72,1.0,"",102,"C5",0,404.0],[71,1.0,"",102,"B4",0,405.0],[69,1.0,"",102,"A4",0,406.0],[72,1.0,"",102,"C5",0,407.0],[67,8.0,"",103,"G4",0,408.0],[72,1.0,"",105,"C5",1,418.0],[72,1.0,"",105,"C5",0,419.0],[72,1.0,"",106,"C5",0,420.0],[71,1.0,"",106,"B4",0,421.0],[69,1.5,"",106,"A4",0,422.0],[72,0.5,"",106,"C5",0,423.5],[67,8.0,"",107,"G4",0,424.0],[60,1.0,"",109,"C4",1,433.0],[64,1.0,"",109,"E4",0,434.0],[65,1.0,"",109,"F4",0,435.0],[67,1.0,"",110,"G4",0,436.0],[67,1.0,"",110,"G4",0,437.0],[74,1.0,"",110,"D5",0,438.0],[71,1.0,"",110,"B4",0,439.0],[72,5.0,"",111,"C5",0,440.0],[64,1.0,"",112,"E4",0,445.0],[65,1.0,"",112,"F4",0,446.0],[67,1.0,"",112,"G4",0,447.0],[69,3.0,"",113,"A4",0,448.0],[74,1.0,"",113,"D5",0,451.0],[71,3.0,"",114,"B4",0,452.0],[72,1.0,"",114,"C5",0,455.0],[72,4.0,"",115,"C5",0,456.0],[74,2.0,"",116,"D5",0,460.0],[71,1.0,"",116,"B4",0,462.0],[67,1.0,"",116,"G4",0,463.0],[69,3.0,"",117,"A4",0,464.0],[71,1.0,"",117,"B4",0,467.0],[72,4.0,"",118,"C5",0,468.0],[69,2.0,"",119,"A4",0,472.0],[71,1.0,"",119,"B4",0,474.0],[72,1.0,"",119,"C5",0,475.0],[74,4.0,"",120,"D5",0,476.0],[76,4.0,"",121,"E5",0,480.0],[76,4.0,"",122,"E5",0,484.0],[76,4.0,"",123,"E5",0,488.0]],"mezzo":[[60,1.0,"",9,"C4",1,33.0],[64,1.0,"",9,"E4",0,34.0],[65,1.0,"",9,"F4",0,35.0],[67,1.0,"",10,"G4",0,36.0],[67,1.0,"",10,"G4",0,37.0],[74,1.0,"",10,"D5",0,38.0],[71,1.0,"",10,"B4",0,39.0],[72,5.0,"",11,"C5",0,40.0],[64,1.0,"",12,"E4",0,45.0],[65,1.0,"",12,"F4",0,46.0],[67,1.0,"",12,"G4",0,47.0],[69,6.0,"",13,"A4",0,48.0],[65,1.5,"",14,"F4",0,54.0],[64,0.5,"",14,"E4",0,55.5],[62,8.0,"",15,"D4",0,56.0],[60,1.0,"",17,"C4",1,65.0],[64,1.0,"",17,"E4",0,66.0],[65,1.0,"",17,"F4",0,67.0],[67,1.0,"",18,"G4",0,68.0],[67,1.0,"",18,"G4",0,69.0],[74,1.0,"",18,"D5",0,70.0],[71,1.0,"",18,"B4",0,71.0],[72,5.0,"",19,"C5",0,72.0],[64,1.0,"",20,"E4",0,77.0],[65,1.0,"",20,"F4",0,78.0],[67,1.0,"",20,"G4",0,79.0],[65,6.0,"",21,"F4",0,80.0],[65,1.0,"",22,"F4",0,86.0],[69,1.0,"",22,"A4",0,87.0],[68,8.0,"",23,"G♯4",0,88.0],[72,1.0,"",25,"C5",1,98.0],[72,1.0,"",25,"C5",0,99.0],[72,1.0,"",26,"C5",0,100.0],[71,1.0,"",26,"B4",0,101.0],[69,1.0,"",26,"A4",0,102.0],[72,1.0,"",26,"C5",0,103.0],[67,8.0,"",27,"G4",0,104.0],[72,1.0,"",29,"C5",1,114.0],[72,1.0,"",29,"C5",0,115.0],[72,1.0,"",30,"C5",0,116.0],[71,1.0,"",30,"B4",0,117.0],[69,1.0,"",30,"A4",0,118.0],[69,1.0,"",30,"A4",0,119.0],[65,8.0,"",31,"F4",0,120.0],[60,1.0,"",33,"C4",1,129.0],[64,1.0,"",33,"E4",0,130.0],[65,1.0,"",33,"F4",0,131.0],[67,1.0,"",34,"G4",0,132.0],[67,1.0,"",34,"G4",0,133.0],[74,1.0,"",34,"D5",0,134.0],[71,1.0,"",34,"B4",0,135.0],[72,5.0,"",35,"C5",0,136.0],[64,1.0,"",36,"E4",0,141.0],[65,1.0,"",36,"F4",0,142.0],[67,1.0,"",36,"G4",0,143.0],[69,3.0,"",37,"A4",0,144.0],[69,1.0,"",37,"A4",0,147.0],[71,3.0,"",38,"B4",0,148.0],[67,1.0,"",38,"G4",0,151.0],[67,4.0,"",39,"G4",0,152.0],[60,1.0,"",47,"C4",1,185.0],[64,1.0,"",47,"E4",0,186.0],[65,1.0,"",47,"F4",0,187.0],[67,1.0,"",48,"G4",0,188.0],[67,1.0,"",48,"G4",0,189.0],[67,1.0,"",48,"G4",0,190.0],[67,1.0,"",48,"G4",0,191.0],[69,4.0,"",49,"A4",0,192.0],[67,1.0,"",50,"G4",0,196.0],[64,1.0,"",50,"E4",0,197.0],[65,1.0,"",50,"F4",0,198.0],[67,1.0,"",50,"G4",0,199.0],[65,6.0,"",51,"F4",0,200.0],[60,1.0,"",52,"C4",0,206.0],[60,1.0,"",52,"C4",0,207.0],[62,8.0,"",53,"D4",0,208.0],[60,1.0,"",55,"C4",1,217.0],[64,1.0,"",55,"E4",0,218.0],[65,1.0,"",55,"F4",0,219.0],[62,1.0,"",56,"D4",0,220.0],[62,1.0,"",56,"D4",0,221.0],[67,1.0,"",56,"G4",0,222.0],[67,1.0,"",56,"G4",0,223.0],[69,4.0,"",57,"A4",0,224.0],[67,1.0,"",58,"G4",0,228.0],[64,1.0,"",58,"E4",0,229.0],[65,1.0,"",58,"F4",0,230.0],[67,1.0,"",58,"G4",0,231.0],[65,6.0,"",59,"F4",0,232.0],[65,1.0,"",60,"F4",0,238.0],[69,1.0,"",60,"A4",0,239.0],[68,8.0,"",61,"G♯4",0,240.0],[72,1.0,"",63,"C5",1,250.0],[72,1.0,"",63,"C5",0,251.0],[72,1.0,"",64,"C5",0,252.0],[71,1.0,"",64,"B4",0,253.0],[69,1.0,"",64,"A4",0,254.0],[72,1.0,"",64,"C5",0,255.0],[67,8.0,"",65,"G4",0,256.0],[69,1.0,"",67,"A4",1,266.0],[69,1.0,"",67,"A4",0,267.0],[69,1.0,"",68,"A4",0,268.0],[67,1.0,"",68,"G4",0,269.0],[65,1.5,"",68,"F4",0,270.0],[65,0.5,"",68,"F4",0,271.5],[65,8.0,"",69,"F4",0,272.0],[60,1.0,"",71,"C4",1,281.0],[64,1.0,"",71,"E4",0,282.0],[60,1.0,"",71,"C4",0,283.0],[62,1.0,"",72,"D4",0,284.0],[62,1.0,"",72,"D4",0,285.0],[67,1.0,"",72,"G4",0,286.0],[67,1.0,"",72,"G4",0,287.0],[69,4.0,"",73,"A4",0,288.0],[67,1.0,"",74,"G4",0,292.0],[64,1.0,"",74,"E4",0,293.0],[65,1.0,"",74,"F4",0,294.0],[67,1.0,"",74,"G4",0,295.0],[65,3.0,"",75,"F4",0,296.0],[69,1.0,"",75,"A4",0,299.0],[67,3.0,"",76,"G4",0,300.0],[67,1.0,"",76,"G4",0,303.0],[67,4.0,"",77,"G4",0,304.0],[60,1.0,"",85,"C4",1,337.0],[64,1.0,"",85,"E4",0,338.0],[65,1.0,"",85,"F4",0,339.0],[67,1.0,"",86,"G4",0,340.0],[67,1.0,"",86,"G4",0,341.0],[74,1.0,"",86,"D5",0,342.0],[71,1.0,"",86,"B4",0,343.0],[72,5.0,"",87,"C5",0,344.0],[64,1.0,"",88,"E4",0,349.0],[65,1.0,"",88,"F4",0,350.0],[67,1.0,"",88,"G4",0,351.0],[69,6.0,"",89,"A4",0,352.0],[65,1.0,"",90,"F4",0,358.0],[64,1.0,"",90,"E4",0,359.0],[62,8.0,"",91,"D4",0,360.0],[60,1.0,"",93,"C4",1,369.0],[64,1.0,"",93,"E4",0,370.0],[65,1.0,"",93,"F4",0,371.0],[67,1.0,"",94,"G4",0,372.0],[67,1.0,"",94,"G4",0,373.0],[74,1.0,"",94,"D5",0,374.0],[71,1.0,"",94,"B4",0,375.0],[72,5.0,"",95,"C5",0,376.0],[64,1.0,"",96,"E4",0,381.0],[65,1.0,"",96,"F4",0,382.0],[67,1.0,"",96,"G4",0,383.0],[69,6.0,"",97,"A4",0,384.0],[69,1.0,"",98,"A4",0,390.0],[69,1.0,"",98,"A4",0,391.0],[68,8.0,"",99,"G♯4",0,392.0],[72,1.0,"",101,"C5",1,402.0],[72,1.0,"",101,"C5",0,403.0],[72,1.0,"",102,"C5",0,404.0],[71,1.0,"",102,"B4",0,405.0],[69,1.0,"",102,"A4",0,406.0],[72,1.0,"",102,"C5",0,407.0],[67,8.0,"",103,"G4",0,408.0],[72,1.0,"",105,"C5",1,418.0],[72,1.0,"",105,"C5",0,419.0],[72,1.0,"",106,"C5",0,420.0],[71,1.0,"",106,"B4",0,421.0],[69,1.5,"",106,"A4",0,422.0],[72,0.5,"",106,"C5",0,423.5],[67,8.0,"",107,"G4",0,424.0],[60,1.0,"",109,"C4",1,433.0],[64,1.0,"",109,"E4",0,434.0],[65,1.0,"",109,"F4",0,435.0],[62,1.0,"",110,"D4",0,436.0],[62,1.0,"",110,"D4",0,437.0],[67,1.0,"",110,"G4",0,438.0],[67,1.0,"",110,"G4",0,439.0],[69,4.0,"",111,"A4",0,440.0],[67,1.0,"",112,"G4",0,444.0],[64,1.0,"",112,"E4",0,445.0],[65,1.0,"",112,"F4",0,446.0],[67,1.0,"",112,"G4",0,447.0],[65,3.0,"",113,"F4",0,448.0],[69,1.0,"",113,"A4",0,451.0],[67,3.0,"",114,"G4",0,452.0],[67,1.0,"",114,"G4",0,455.0],[67,4.0,"",115,"G4",0,456.0],[67,4.0,"",116,"G4",0,460.0],[69,3.0,"",117,"A4",0,464.0],[71,1.0,"",117,"B4",0,467.0],[67,4.0,"",118,"G4",0,468.0],[69,2.0,"",119,"A4",0,472.0],[71,1.0,"",119,"B4",0,474.0],[72,1.0,"",119,"C5",0,475.0],[71,4.0,"",120,"B4",0,476.0],[67,12.0,"",121,"G4",0,480.0]],"alto":[[72,4.0,"",9,"C5",1,32.0],[71,4.0,"",10,"B4",0,36.0],[69,4.0,"",11,"A4",0,40.0],[67,4.0,"",12,"G4",0,44.0],[65,4.0,"",13,"F4",0,48.0],[69,4.0,"",14,"A4",0,52.0],[70,4.0,"",15,"B♭4",0,56.0],[71,4.0,"",16,"B4",0,60.0],[72,4.0,"",17,"C5",0,64.0],[71,4.0,"",18,"B4",0,68.0],[69,4.0,"",19,"A4",0,72.0],[67,4.0,"",20,"G4",0,76.0],[65,8.0,"",21,"F4",0,80.0],[64,8.0,"",23,"E4",0,88.0],[69,1.0,"",25,"A4",1,98.0],[69,1.0,"",25,"A4",0,99.0],[69,1.0,"",26,"A4",0,100.0],[67,1.0,"",26,"G4",0,101.0],[65,1.0,"",26,"F4",0,102.0],[69,1.0,"",26,"A4",0,103.0],[64,8.0,"",27,"E4",0,104.0],[69,1.0,"",29,"A4",1,114.0],[69,1.0,"",29,"A4",0,115.0],[69,1.0,"",30,"A4",0,116.0],[67,1.0,"",30,"G4",0,117.0],[65,1.0,"",30,"F4",0,118.0],[64,1.0,"",30,"E4",0,119.0],[62,8.0,"",31,"D4",0,120.0],[60,1.0,"",33,"C4",1,129.0],[64,1.0,"",33,"E4",0,130.0],[65,1.0,"",33,"F4",0,131.0],[67,1.0,"",34,"G4",0,132.0],[67,1.0,"",34,"G4",0,133.0],[74,1.0,"",34,"D5",0,134.0],[71,1.0,"",34,"B4",0,135.0],[72,5.0,"",35,"C5",0,136.0],[64,1.0,"",36,"E4",0,141.0],[65,1.0,"",36,"F4",0,142.0],[67,1.0,"",36,"G4",0,143.0],[65,3.0,"",37,"F4",0,144.0],[65,1.0,"",37,"F4",0,147.0],[67,3.0,"",38,"G4",0,148.0],[65,1.0,"",38,"F4",0,151.0],[64,4.0,"",39,"E4",0,152.0],[60,1.0,"",47,"C4",1,185.0],[60,1.0,"",47,"C4",0,186.0],[60,1.0,"",47,"C4",0,187.0],[59,1.0,"",48,"B3",0,188.0],[59,1.0,"",48,"B3",0,189.0],[59,1.0,"",48,"B3",0,190.0],[62,1.0,"",48,"D4",0,191.0],[64,5.0,"",49,"E4",0,192.0],[60,1.0,"",50,"C4",0,197.0],[62,1.0,"",50,"D4",0,198.0],[64,1.0,"",50,"E4",0,199.0],[60,6.0,"",51,"C4",0,200.0],[57,1.0,"",52,"A3",0,206.0],[57,1.0,"",52,"A3",0,207.0],[58,4.0,"",53,"B♭3",0,208.0],[59,4.0,"",54,"B3",0,212.0],[60,1.0,"",55,"C4",1,217.0],[60,1.0,"",55,"C4",0,218.0],[60,1.0,"",55,"C4",0,219.0],[59,1.0,"",56,"B3",0,220.0],[59,1.0,"",56,"B3",0,221.0],[62,1.0,"",56,"D4",0,222.0],[65,1.0,"",56,"F4",0,223.0],[64,5.0,"",57,"E4",0,224.0],[60,1.0,"",58,"C4",0,229.0],[62,1.0,"",58,"D4",0,230.0],[64,1.0,"",58,"E4",0,231.0],[60,6.0,"",59,"C4",0,232.0],[62,1.0,"",60,"D4",0,238.0],[65,1.0,"",60,"F4",0,239.0],[64,8.0,"",61,"E4",0,240.0],[69,1.0,"",63,"A4",1,250.0],[69,1.0,"",63,"A4",0,251.0],[69,1.0,"",64,"A4",0,252.0],[67,1.0,"",64,"G4",0,253.0],[65,1.0,"",64,"F4",0,254.0],[69,1.0,"",64,"A4",0,255.0],[64,4.0,"",65,"E4",0,256.0],[64,2.0,"",66,"E4",0,260.0],[62,2.0,"",66,"D4",0,262.0],[60,7.5,"",67,"C4",0,264.0],[60,0.5,"",68,"C4",0,271.5],[60,4.0,"",69,"C4",0,272.0],[59,4.0,"",70,"B3",0,276.0],[60,1.0,"",71,"C4",1,281.0],[64,1.0,"",71,"E4",0,282.0],[60,1.0,"",71,"C4",0,283.0],[59,1.0,"",72,"B3",0,284.0],[59,1.0,"",72,"B3",0,285.0],[62,1.0,"",72,"D4",0,286.0],[65,1.0,"",72,"F4",0,287.0],[64,5.0,"",73,"E4",0,288.0],[60,1.0,"",74,"C4",0,293.0],[62,1.0,"",74,"D4",0,294.0],[64,1.0,"",74,"E4",0,295.0],[60,3.0,"",75,"C4",0,296.0],[65,1.0,"",75,"F4",0,299.0],[62,3.0,"",76,"D4",0,300.0],[65,1.0,"",76,"F4",0,303.0],[64,4.0,"",77,"E4",0,304.0],[60,1.0,"",85,"C4",1,337.0],[64,1.0,"",85,"E4",0,338.0],[65,1.0,"",85,"F4",0,339.0],[67,1.0,"",86,"G4",0,340.0],[67,1.0,"",86,"G4",0,341.0],[74,1.0,"",86,"D5",0,342.0],[71,1.0,"",86,"B4",0,343.0],[72,5.0,"",87,"C5",0,344.0],[64,1.0,"",88,"E4",0,349.0],[65,1.0,"",88,"F4",0,350.0],[67,1.0,"",88,"G4",0,351.0],[69,6.0,"",89,"A4",0,352.0],[65,1.0,"",90,"F4",0,358.0],[64,1.0,"",90,"E4",0,359.0],[62,8.0,"",91,"D4",0,360.0],[60,1.0,"",93,"C4",1,369.0],[64,1.0,"",93,"E4",0,370.0],[65,1.0,"",93,"F4",0,371.0],[67,1.0,"",94,"G4",0,372.0],[67,1.0,"",94,"G4",0,373.0],[74,1.0,"",94,"D5",0,374.0],[71,1.0,"",94,"B4",0,375.0],[72,5.0,"",95,"C5",0,376.0],[64,1.0,"",96,"E4",0,381.0],[65,1.0,"",96,"F4",0,382.0],[67,1.0,"",96,"G4",0,383.0],[69,6.0,"",97,"A4",0,384.0],[65,1.0,"",98,"F4",0,390.0],[65,1.0,"",98,"F4",0,391.0],[64,8.0,"",99,"E4",0,392.0],[72,1.0,"",101,"C5",1,402.0],[72,1.0,"",101,"C5",0,403.0],[72,1.0,"",102,"C5",0,404.0],[71,1.0,"",102,"B4",0,405.0],[69,1.0,"",102,"A4",0,406.0],[72,1.0,"",102,"C5",0,407.0],[67,8.0,"",103,"G4",0,408.0],[72,1.0,"",105,"C5",1,418.0],[72,1.0,"",105,"C5",0,419.0],[72,1.0,"",106,"C5",0,420.0],[71,1.0,"",106,"B4",0,421.0],[69,1.5,"",106,"A4",0,422.0],[72,0.5,"",106,"C5",0,423.5],[67,8.0,"",107,"G4",0,424.0],[60,1.0,"",109,"C4",1,433.0],[64,1.0,"",109,"E4",0,434.0],[60,1.0,"",109,"C4",0,435.0],[59,1.0,"",110,"B3",0,436.0],[59,1.0,"",110,"B3",0,437.0],[62,1.0,"",110,"D4",0,438.0],[65,1.0,"",110,"F4",0,439.0],[64,5.0,"",111,"E4",0,440.0],[60,1.0,"",112,"C4",0,445.0],[62,1.0,"",112,"D4",0,446.0],[64,1.0,"",112,"E4",0,447.0],[60,3.0,"",113,"C4",0,448.0],[65,1.0,"",113,"F4",0,451.0],[62,3.0,"",114,"D4",0,452.0],[65,1.0,"",114,"F4",0,455.0],[64,4.0,"",115,"E4",0,456.0],[62,4.0,"",116,"D4",0,460.0],[60,4.0,"",117,"C4",0,464.0],[64,4.0,"",118,"E4",0,468.0],[65,4.0,"",119,"F4",0,472.0],[62,2.0,"",120,"D4",0,476.0],[64,1.0,"",120,"E4",0,478.0],[65,1.0,"",120,"F4",0,479.0],[64,12.0,"",121,"E4",0,480.0]]},"sections":[{"name":"全曲","m1":9,"m2":123,"game":false,"full":true},{"name":"第 9–12 小節","m1":9,"m2":12,"game":true},{"name":"第 13–16 小節","m1":13,"m2":16,"game":true},{"name":"第 17–20 小節","m1":17,"m2":20,"game":true},{"name":"第 21–24 小節","m1":21,"m2":24,"game":true},{"name":"第 25–28 小節","m1":25,"m2":28,"game":true},{"name":"第 29–32 小節","m1":29,"m2":32,"game":true},{"name":"第 33–36 小節","m1":33,"m2":36,"game":true},{"name":"第 37–39 小節","m1":37,"m2":39,"game":true},{"name":"第 47–50 小節","m1":47,"m2":50,"game":true},{"name":"第 51–54 小節","m1":51,"m2":54,"game":true},{"name":"第 55–58 小節","m1":55,"m2":58,"game":true},{"name":"第 59–62 小節","m1":59,"m2":62,"game":true},{"name":"第 63–66 小節","m1":63,"m2":66,"game":true},{"name":"第 67–70 小節","m1":67,"m2":70,"game":true},{"name":"第 71–74 小節","m1":71,"m2":74,"game":true},{"name":"第 75–77 小節","m1":75,"m2":77,"game":true},{"name":"第 85–88 小節","m1":85,"m2":88,"game":true},{"name":"第 89–92 小節","m1":89,"m2":92,"game":true},{"name":"第 93–96 小節","m1":93,"m2":96,"game":true},{"name":"第 97–100 小節","m1":97,"m2":100,"game":true},{"name":"第 101–104 小節","m1":101,"m2":104,"game":true},{"name":"第 105–108 小節","m1":105,"m2":108,"game":true},{"name":"第 109–112 小節","m1":109,"m2":112,"game":true},{"name":"第 113–116 小節","m1":113,"m2":116,"game":true},{"name":"第 117–120 小節","m1":117,"m2":120,"game":true},{"name":"第 121–123 小節","m1":121,"m2":123,"game":true}]},{"name":"Miserere mei","bpm":90,"notes":[[69,0.5,"mi",1,"A4"],[71,0.5,"",1,"B4"],[72,0.5,"sit",1,"C5"],[74,0.5,"de",1,"D5"],[72,0.5,"cae",2,"C5"],[71,0.5,"",2,"B4"],[69,0.5,"lo",2,"A4"],[71,1.0,"mi",2,"B4"],[71,0.5,"sit",2,"B4"],[72,1.0,"de",3,"C5"],[71,1.0,"cae",3,"B4"],[70,1.0,"",3,"B♭4"],[69,1.0,"",4,"A4"],[68,1.0,"lo",4,"G♯4"],[69,1.0,"et",4,"A4"],[71,1.0,"",5,"B4"],[72,1.0,"et",5,"C5"],[73,2.0,"",5,"C♯5"],[74,1.0,"li",6,"D5"],[75,2.0,"be",6,"E♭5"],[76,2.0,"ra",7,"E5"],[75,1.0,"vit",8,"D♯5"],[76,3,"me",8,"E5"]],"sections":[{"name":"全曲（約 16 秒）","from":0,"to":22},{"name":"第 1–2 小節　mi-sit de cae-lo","from":0,"to":7},{"name":"第 2–4 小節　mi-sit de cae-lo","from":8,"to":13},{"name":"第 4–6 小節　et … et","from":14,"to":17},{"name":"第 6–9 小節　li-be-ra-vit me","from":18,"to":22}]}]}, out=[];
     for(const s of (j.songs||[])){
+      if(s.parts){
+        const bpm=+s.bpm||90, ms=s.mstart||{}, P={};
+        for(const k in s.parts) P[k]=s.parts[k].map(x=>[+x[0],+x[1],String(x[2]||''),+x[3],String(x[4]||''),+x[5]||0,+x[6]]);
+        for(const sec of (s.sections||[])){ const base=+ms[sec.m1]||0, parts={};
+          for(const k in P){ const ns=P[k].filter(n=>n[3]>=+sec.m1&&n[3]<=+sec.m2).map(n=>{ const c2=n.slice(); c2[6]=n[6]-base; return c2; }); if(ns.length){ ns[0][5]=1; parts[k]=ns; } }
+          if(Object.keys(parts).length){ const o2=scoreSong(`${s.name}｜${sec.name}`,parts,bpm,'shared',sec.game); o2.title=s.name; o2.full=!!sec.full||/^全曲/.test(sec.name); out.push(o2); } }
+        continue;
+      }
       if(Array.isArray(s.notes)){
         const all=s.notes.map(x=>[+x[0],+x[1],String(x[2]||''),+x[3],String(x[4]||'')]), bpm=+s.bpm||90;
-        for(const sec of (s.sections||[{name:'全曲',from:0,to:all.length-1}])){
-          try{ out.push(await scoreSong(`${s.name}｜${sec.name}`,all.slice(+sec.from,+sec.to+1),bpm,'shared')); }catch(e){}
-        }
+        for(const sec of (s.sections||[{name:'全曲',from:0,to:all.length-1}])){ const o2=scoreSong(`${s.name}｜${sec.name}`,{'旋律':all.slice(+sec.from,+sec.to+1)},bpm,'shared'); o2.title=s.name; o2.full=+sec.from===0&&+sec.to===all.length-1; out.push(o2); }
         continue;
       }
       try{
@@ -408,7 +467,7 @@ function buildWrongs(ok,r){
 async function fromRec(r){ const ok=await decode(r.ok); const wrongs=[]; for(const w of r.wrongs) wrongs.push({label:w.label,buf:await decode(w.blob)}); wrongs.push(...buildWrongs(ok,r)); return {name:r.name,ok,wrongs,auto:0,src:'local',id:r.id}; }
 
 function fillSel(){ setTimeout(()=>{ pFill(); sgFill(); },0);
-  $('songSel').innerHTML=songs.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+  $('songSel').innerHTML=songs.map((s,i)=>s.game===false?'':`<option value="${i}">${esc(s.name)}</option>`).join('');
   if(song) $('songSel').value=String(songs.indexOf(song));
   $('tList').innerHTML=songs.filter(s=>s.src==='local').map(s=>`<li><span>${esc(s.name)}（${s.wrongs.length} 個走音版）</span><button data-del="${esc(s.id)}">刪除</button></li>`).join('')||'<li><span>還沒有上傳曲目</span></li>';
 }
@@ -477,7 +536,7 @@ async function newRound(){
   document.querySelectorAll('.singer').forEach(e=>e.classList.remove('show','pick')); lyr(null);
   if(st.left.length<2){ return finish(); }
   st.culprit=st.left[Math.floor(Math.random()*st.left.length)];
-  if(song.kind==='score'){ st.phase='playing'; btns(); st.bad=await scoreWrong(); }
+  if(song.kind==='score'){ st.phase='playing'; btns(); say('準備中…',''); await okOf(song); st.bad=await scoreWrong(); }
   else if(song.wrongs.length){
     let pool=song.wrongs.filter(w=>!st.used.includes(w)); if(!pool.length){st.used=[];pool=song.wrongs;}
     const w=pool[Math.floor(Math.random()*pool.length)]; st.used.push(w); st.bad={buf:w.buf,cents:0,label:w.label};
@@ -520,7 +579,7 @@ $('again').onclick=()=>playAll();
 $('fix').onclick=async()=>{ const c=st.culprit; await play(c,song.ok); say(`${L[c]} 修正後`,'現在跟大家一樣了。','good'); };
 $('row').onclick=e=>{ const b=e.target.closest('.singer'); if(b) answer(+b.dataset.i); };
 $('chips').onclick=e=>{ const b=e.target.closest('[data-rep]'); if(!b) return; const i=+b.dataset.rep; const c=st.phase==='reveal'&&i===st.culprit?st.bad:{buf:song.ok,cents:0}; play(i,clipFor(i).buf,clipFor(i).cents).then(()=>dots(-1)); };
-$('songSel').onchange=e=>{ song=songs[+e.target.value]; stop(); st={phase:'idle',left:[0,1,2,3]}; document.querySelectorAll('.singer').forEach(x=>x.classList.remove('sat','show','pick')); say('誰走音了？',song.name); dots(-1); chips(); btns(); lyr(null); diffUI(); };
+$('songSel').onchange=e=>{ song=songs[+e.target.value]; stop(); st={phase:'idle',left:[0,1,2,3]}; partUI(); document.querySelectorAll('.singer').forEach(x=>x.classList.remove('sat','show','pick')); say('誰走音了？',song.name); dots(-1); chips(); btns(); lyr(null); diffUI(); };
 
 /* ---------- 老師上傳 ---------- */
 const nameOf=f=>f.name.replace(/\.[^.]+$/,'');
@@ -573,7 +632,8 @@ const EMB=/*PICKS*/{"Miserere mei｜全曲（約 16 秒）": {"key": "Miserere m
 let LSP={}; try{ LSP=JSON.parse(localStorage.getItem('pitch-picks')||'{}')||{}; }catch(e){}
 let DB=null, PICKS=Object.assign({},EMB,LSP), draft={}, dirty=false, lastTap=-1;
 const pid=name=>{ let h=5381; for(const ch of name) h=((h*33)^ch.codePointAt(0))>>>0; return 'p'+h.toString(36); };
-function picksFor(sg){ const p=PICKS[sg.name]; if(!p||!Array.isArray(p.notes)) return [];
+const pkey=sg=>sg.kind==='score'&&sg.keys.length>1?sg.name+'｜'+sg.part:sg.name;
+function picksFor(sg){ const p=PICKS[pkey(sg)]; if(!p||!Array.isArray(p.notes)) return [];
   return p.notes.map(x=>({i:Math.floor(+x.i),c:+x.c})).filter(x=>x.i>=0&&x.i<sg.notes.length&&isFinite(x.c)&&x.c!==0); }
 function diffUI(){}
 const scoreSongs=()=>songs.filter(x=>x.kind==='score');
@@ -583,18 +643,18 @@ function pFill(){ const list=scoreSongs(), cur=$('pSong').value;
   if(cur&&+cur<list.length) $('pSong').value=cur; if(!dirty) pLoad(); }
 function pLoad(){ const sg=pSel(); draft={}; dirty=false; if(sg) for(const x of picksFor(sg)) draft[x.i]=x.c; pRender(); }
 function pRender(){ const sg=pSel(); if(!sg){ $('pNotes').innerHTML=''; return; }
-  $('pNotes').innerHTML=sg.notes.map((x,i)=>{ const c=draft[i]; return `<button data-pi="${i}" class="${c<0?'lo':c>0?'hi':''}" aria-label="第${i+1}個音"><b>${esc(x[2]||'–')}</b><small>${esc(x[4])}</small>${c?`<small>${c<0?'♭':'♯'}${Math.abs(c)}</small>`:''}</button>`; }).join(''); }
+  $('pNotes').innerHTML=sg.notes.map((x,i)=>{ const c=draft[i]; return `<button data-pi="${i}" class="${c<0?'lo':c>0?'hi':''}" aria-label="第${i+1}個音"><b>${esc(chip(sg.notes,x)[0])}</b><small>${esc(chip(sg.notes,x)[1])}</small>${c?`<small>${c<0?'♭':'♯'}${Math.abs(c)}</small>`:''}</button>`; }).join(''); }
 let pDir=-1;
 function setDir(d){ pDir=d; $('pFlat').classList.toggle('on',d<0); $('pSharp').classList.toggle('on',d>0); $('pFlat').setAttribute('aria-checked',d<0); $('pSharp').setAttribute('aria-checked',d>0); }
 $('pFlat').onclick=()=>setDir(-1); $('pSharp').onclick=()=>setDir(1);
-$('pSong').onchange=()=>{ dirty=false; pLoad(); $('pMsg').textContent=''; };
+$('pSong').onchange=()=>{ dirty=false; partUI(); pLoad(); $('pMsg').textContent=''; };
 $('pNotes').onclick=e=>{ const b=e.target.closest('[data-pi]'); if(!b) return; const i=+b.dataset.pi, v=+$('pC').value, c=draft[i];
   const want=pDir*v; if(c===want) delete draft[i]; else draft[i]=want;
   dirty=true; lastTap=draft[i]?i:-1; pRender(); $('pMsg').textContent='還沒儲存'; };
 $('pPlay').onclick=async()=>{ const sg=pSel(); if(!sg) return; if(lastTap<0||!draft[lastTap]){ $('pMsg').textContent='先點一個音（變成藍色或紅色）再試聽。'; return; }
-  stop(); const k=lastTap, c=draft[k]; const buf=await synth(sg.notes,sg.bpm,i=>i===k?c:0); const s2=ac().createBufferSource(); s2.buffer=buf; s2.connect(ac().destination); cur=s2; s2.start(); };
+  stop(); const k=lastTap, c=draft[k]; const buf=await synth(sg.notes,sg.bpm,i=>i===k?c:0); if(lastTap!==k) return; const s2=ac().createBufferSource(); s2.buffer=buf; s2.connect(ac().destination); cur=s2; s2.start(); };
 async function pWrite(notes){ const sg=pSel(); if(!sg) return;
-  if(notes.length) PICKS[sg.name]={key:sg.name,notes}; else delete PICKS[sg.name];
+  const K=pkey(sg); if(notes.length) PICKS[K]={key:K,notes}; else delete PICKS[K];
   try{ localStorage.setItem('pitch-picks',JSON.stringify(PICKS)); }catch(e){}
   dirty=false; pFill(); if(song) diffUI();
   $('pMsg').textContent=(notes.length?`已存在這支手機（${notes.length} 個音）。`:'已改回隨機（這支手機）。')+'要讓學生套用，請按下方「下載給學生的新檔案」，再上傳到 GitHub 覆蓋 index.html。'; }
@@ -612,18 +672,35 @@ $('xBtn').onclick=pExport;
 $('pClear').onclick=()=>{ draft={}; pRender(); pWrite([]); };
 
 
+/* ---------- 聲部選擇（遊戲、跟唱、後台共用） ---------- */
+function partUI(){
+  for(const [id,sgf] of [['partSel',()=>song],['sgPart',()=>sgCur()],['pPart',()=>pSel()]]){
+    const el=$(id), w=el.closest('.pwrap')||el, sg=sgf(), multi=sg&&sg.kind==='score'&&sg.keys.length>1;
+    w.hidden=!multi; if(!multi) continue;
+    el.innerHTML=sg.keys.map(k=>`<option value="${esc(k)}">${esc(partName(k))}</option>`).join(''); el.value=sg.part; }
+  const sg=sgCur(), multi=sg&&sg.kind==='score'&&sg.keys.length>1;
+  for(const o of $('sgMode').options) if(o.value==='choir'||o.value==='others'){ o.hidden=!multi; o.disabled=!multi; }
+  if(!multi&&($('sgMode').value==='choir'||$('sgMode').value==='others')){ $('sgMode').value='melody'; sgWarn(); }
+}
+function setPart(k){ CUR_PART=k; try{ localStorage.setItem('pitch-part',k); }catch(e){} partUI();
+  if(song&&song.kind==='score'){ stop(); st={phase:'idle',left:[0,1,2,3]}; document.querySelectorAll('.singer').forEach(x=>x.classList.remove('sat','show','pick')); say('誰走音了？',song.name+'・'+partName(song.part)); dots(-1); chips(); btns(); lyr(null); }
+  sgLyr(-1); dirty=false; pFill(); sgPrefetch(); }
+for(const id of ['partSel','sgPart','pPart']) $(id).onchange=e=>setPart(e.target.value);
+
 /* ---------- 跟唱錄音＋音準分析 ---------- */
 const SG={rec:null,res:null,stop:null,busy:false,mic:null};
-const sgSongs=()=>songs.filter(x=>x.kind==='score');
+const sgSongs=()=>songs.filter(x=>x.kind==='score'&&x.full);
 const sgCur=()=>sgSongs()[+$('sgSong').value];
-function sgFill(){ const l=sgSongs(), cur=$('sgSong').value;
-  $('sgSong').innerHTML=l.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+function sgFill(){ const l=sgSongs(), cur=$('sgSong').value; setTimeout(partUI,0);
+  $('sgSong').innerHTML=l.map((x,i)=>`<option value="${i}">${esc(x.title||x.name)}</option>`).join('');
   if(cur&&+cur<l.length) $('sgSong').value=cur; sgLyr(-1); }
 function sgLyr(now,marks){ const s=sgCur(); if(!s){ $('sgLyr').innerHTML=''; return; }
-  $('sgLyr').innerHTML=s.notes.map((x,i)=>{ const r=marks&&marks[i]; const cls=i===now?'now':(r&&r.cls==='bad'?'bad':'');
-    return `<span class="${cls}"><b>${esc(x[2]||'–')}</b><small>${esc(x[4])}</small></span>`; }).join(''); }
-$('sgSong').onchange=()=>{ sgLyr(-1); };
-$('sgMode').onchange=()=>{ $('sgWarn').textContent=$('sgMode').value==='melody'?'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。':'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲。'; };
+  return; $('sgLyr').innerHTML=s.notes.map((x,i)=>{ const r=marks&&marks[i]; const cls=i===now?'now':(r&&r.cls==='bad'?'bad':'');
+    const [b1,b2]=chip(s.notes,x); return `<span class="${cls}"><b>${esc(b1)}</b><small>${esc(b2)}</small></span>`; }).join(''); }
+$('sgSong').onchange=()=>{ partUI(); sgLyr(-1); sgPrefetch(); };
+function sgPrefetch(){ const s=sgCur(); if(!s||location.hash!=='#sing'||SG.busy) return; okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='choir'||v==='others') othOf(s); }).catch(()=>{}); }
+function sgWarn(){ const v=$('sgMode').value; $('sgWarn').textContent=v==='cue'?'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲。':v==='others'?'請戴耳機。耳機裡只有其他聲部，你要自己唱好自己這一部，最接近真的合唱。':v==='choir'?'請戴耳機。耳機裡有全部聲部，你這一部也在裡面，可以跟著唱。':'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。'; }
+$('sgMode').onchange=()=>{ sgWarn(); sgPrefetch(); };
 function clickAt(c,t,acc,vol){ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=acc?1500:1000; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.002); g.gain.exponentialRampToValueAtTime(.0001,t+.05); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+.06); }
 function toneAt(c,t,midi,d,vol){ const o=c.createOscillator(), g=c.createGain(); o.type='triangle'; o.frequency.value=440*2**((midi-69)/12); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.03); g.gain.setValueAtTime(vol,t+d-.08); g.gain.linearRampToValueAtTime(0,t+d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.02); }
 async function sgRecord(){
@@ -631,106 +708,182 @@ async function sgRecord(){
   const s=sgCur(), m=$('sgMsg'); if(!s) return; m.textContent='';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ m.textContent='這個瀏覽器不能錄音。請用 Chrome 或 Safari 打開（LINE 裡的瀏覽器常常不行）。'; return; }
   const c=ac(); stop();
+  const mode=$('sgMode').value; let own=null, oth=null;
+  $('sgRec').disabled=true; $('sgStat').textContent='準備伴唱中…';
+  try{ own=await okOf(s); if(mode==='choir'||mode==='others') oth=await othOf(s); }catch(e){}
+  $('sgRec').disabled=false;
   try{ SG.mic=SG.mic||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
-  catch(e){ m.textContent='沒有拿到麥克風權限。請在瀏覽器的網站設定允許使用麥克風，再按一次錄音。'; return; }
+  catch(e){ $('sgStat').textContent=''; m.textContent='沒有拿到麥克風權限。請在瀏覽器的網站設定允許使用麥克風，再按一次錄音。'; return; }
   SG.busy=true; $('sgRec').textContent='停止'; $('sgRec').classList.add('on'); $('sgRes').hidden=true;
-  const beat=60/s.bpm, lead=3*beat, dur=s.notes.reduce((a,n)=>a+n[1],0)*beat, mode=$('sgMode').value;
+  const ns=s.notes, beat=60/s.bpm, lead=3*beat, dur=endOf(ns)*beat;
   const src=c.createMediaStreamSource(SG.mic), proc=c.createScriptProcessor(4096,1,1), z=c.createGain(); z.gain.value=0;
   const chunks=[]; let t0=null;
   proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
   src.connect(proc); proc.connect(z); z.connect(c.destination);
   const T=c.currentTime+.4, S=T+lead;
   for(let k=0;k<3;k++) clickAt(c,T+k*beat,k===0,.5);
-  let mel=null;
-  if(mode==='melody'){ mel=c.createBufferSource(); mel.buffer=s.ok; const g=c.createGain(); g.gain.value=.8; mel.connect(g); g.connect(c.destination); mel.start(S-.1); }
-  else{ toneAt(c,T,s.notes[0][0],lead-beat*.3,.18); for(let k=0;k*beat<dur;k++) clickAt(c,S+k*beat,k%3===0,.12); }
-  let acc=0; const starts=s.notes.map(n=>{ const a=acc; acc+=n[1]; return a*beat; });
+  const mels=[]; const pb=(buf,v)=>{ if(!buf) return; const b2=c.createBufferSource(); b2.buffer=buf; const g=c.createGain(); g.gain.value=v; b2.connect(g); g.connect(c.destination); b2.start(S-.1); mels.push(b2); };
+  if(mode==='melody') pb(own,.8);
+  else if(mode==='choir'){ pb(own,.7); pb(oth,.7); }
+  else if(mode==='others') pb(oth,.85);
+  else{ toneAt(c,T,ns[0][0],lead-beat*.3,.18); for(let k=0;k*beat<dur;k++) clickAt(c,S+k*beat,k%3===0,.12); }
+  const starts=startsOf(ns).map(x=>x*beat);
   let raf=0; const tick=()=>{ const t=c.currentTime-S;
     if(t<0){ $('sgStat').textContent='預備… '+Math.max(1,3-Math.floor((c.currentTime-T)/beat)); sgLyr(-1); }
-    else{ let k=-1; for(let i=0;i<starts.length;i++) if(t>=starts[i]) k=i; $('sgStat').textContent='唱！'; sgLyr(t<dur?k:-1); }
+    else{ let k=-1; for(let i=0;i<starts.length;i++) if(t>=starts[i]) k=i; $('sgStat').textContent=t<dur?(k>=0?`唱！第 ${ns[k][3]} 小節`:'唱！'):'結束'; }
     raf=requestAnimationFrame(tick); }; tick();
   await new Promise(res=>{ SG.stop=res; setTimeout(res,(S+dur+.7-c.currentTime)*1000); });
   cancelAnimationFrame(raf); SG.stop=null;
-  try{ if(mel) mel.stop(); }catch(e){}
+  for(const b2 of mels){ try{ b2.stop(); }catch(e){} }
   proc.onaudioprocess=null; try{ src.disconnect(); proc.disconnect(); z.disconnect(); }catch(e){}
   SG.busy=false; $('sgRec').textContent='錄音'; $('sgRec').classList.remove('on'); sgLyr(-1);
   const n=chunks.reduce((a,x)=>a+x.length,0); if(!n||t0===null){ $('sgStat').textContent='沒有錄到聲音，請再試一次。'; return; }
   const data=new Float32Array(n); let o=0; for(const x of chunks){ data.set(x,o); o+=x.length; }
-  SG.rec={data,sr:c.sampleRate,base:S-t0,song:s,mode};
+  SG.rec={data,sr:c.sampleRate,base:S-t0,song:s,mode,part:s.part,notes:ns.map(x=>x.slice()),okBuf:own};
   $('sgStat').textContent='分析中…'; await wait(30);
-  try{ sgAnalyze(); $('sgStat').textContent='分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
+  try{ await sgAnalyze(); $('sgStat').textContent='分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
   catch(e){ $('sgStat').textContent='分析失敗，請再錄一次。'; }
 }
-/* YIN 音高偵測：降到約 24kHz、40ms 視窗、10ms 一格，範圍 70–1000 Hz */
-function pitchTrack(x,sr){
+/* YIN 音高偵測：降到約 24kHz、30ms 視窗；只算有音符的時段，音域依聲部（可低八度） */
+async function pitchTrack(x,sr,o){
   const d=sr>32000?2:1, y=new Float32Array(Math.floor(x.length/d));
-  for(let i=0;i<y.length;i++){ let s=0; for(let j=0;j<d;j++) s+=x[i*d+j]; y[i]=s/d; }
-  const fs=sr/d, W=Math.round(fs*.04), hop=Math.round(fs*.01), tmin=Math.floor(fs/1000), tmax=Math.ceil(fs/70);
+  for(let i=0;i<y.length;i++){ let s2=0; for(let j=0;j<d;j++) s2+=x[i*d+j]; y[i]=s2/d; }
+  const fs=sr/d, W=Math.round(fs*.03), hop=Math.round(fs*o.hop), tmin=Math.max(2,Math.floor(fs/o.fmax)), tmax=Math.ceil(fs/o.fmin);
   let peak=0; for(let i=0;i<y.length;i+=4) peak=Math.max(peak,Math.abs(y[i]));
-  const gate=Math.max(.004,peak*.05), df=new Float32Array(tmax+2), out=[];
-  for(let p=0;p+W+tmax+1<y.length;p+=hop){
-    const t=(p+W/2)/fs; let e=0; for(let i=0;i<W;i++) e+=y[p+i]*y[p+i];
+  const gate=Math.max(.004,peak*.05), df=new Float32Array(tmax+2), out=[], win=o.win, total=Math.max(1,(y.length-W-tmax)/hop);
+  let wi=0, cnt=0;
+  for(let p=0,fi=0;p+W+tmax+1<y.length;p+=hop,fi++){
+    const t=(p+W/2)/fs;
+    if(win){ while(wi<win.length&&win[wi][1]<t) wi++; if(wi>=win.length||win[wi][0]>t){ out.push({t,f:0}); continue; } }
+    let e=0; for(let i=0;i<W;i++) e+=y[p+i]*y[p+i];
     if(Math.sqrt(e/W)<gate){ out.push({t,f:0}); continue; }
     let run=0; df[0]=1;
-    for(let tau=1;tau<=tmax+1;tau++){ let s=0; for(let i=0;i<W;i++){ const v=y[p+i]-y[p+i+tau]; s+=v*v; } run+=s; df[tau]=run?s*tau/run:1; }
-    let b=-1; for(let tau=tmin;tau<=tmax;tau++){ if(df[tau]<.15){ while(tau<tmax&&df[tau+1]<df[tau]) tau++; b=tau; break; } }
-    if(b<1){ out.push({t,f:0}); continue; }
-    const a0=df[b-1], a1=df[b], a2=df[b+1], den=a0-2*a1+a2, sh=den?(a0-a2)/(2*den):0;
-    out.push({t,f:fs/(b+Math.max(-1,Math.min(1,sh)))});
+    for(let tau=1;tau<=tmax+1;tau++){ let s2=0; for(let i=0;i<W;i++){ const v=y[p+i]-y[p+i+tau]; s2+=v*v; } run+=s2; df[tau]=run?s2*tau/run:1; }
+    let b2=-1; for(let tau=tmin;tau<=tmax;tau++){ if(df[tau]<.15){ while(tau<tmax&&df[tau+1]<df[tau]) tau++; b2=tau; break; } }
+    if(b2<1){ out.push({t,f:0}); continue; }
+    const a0=df[b2-1], a1=df[b2], a2=df[b2+1], den=a0-2*a1+a2, sh=den?(a0-a2)/(2*den):0;
+    out.push({t,f:fs/(b2+Math.max(-1,Math.min(1,sh)))});
+    if(++cnt%250===0){ if(o.prog) o.prog(fi/total); await wait(0); }
   }
   return out;
 }
 const midiOf=f=>69+12*Math.log2(f/440);
 const fold=c=>c-1200*Math.round(c/1200);
-function sgAnalyze(){
-  const r=SG.rec, s=r.song, beat=60/s.bpm; let acc=0;
-  const notes=s.notes.map((n,i)=>{ const a=acc*beat; acc+=n[1]; return {i,midi:n[0],a,b:acc*beat,syl:n[2]||lastSylOf(s,i),name:n[4],m:n[3]}; });
-  const tr=pitchTrack(r.data,r.sr), at=t=>{ for(const n of notes) if(t>=n.a&&t<n.b) return n; return null; };
+async function sgAnalyze(){
+  const r=SG.rec, s=r.song, ns=r.notes, beat=60/s.bpm, S0=startsOf(ns);
+  const notes=ns.map((n,i)=>{ const a=S0[i]*beat; return {i,midi:n[0],a,b:a+n[1]*beat,syl:noteLabel(ns,i).syl,raw:n[2],name:n[4],m:n[3],rest:!!n[5]}; });
+  const lo=Math.min(...notes.map(n=>n.midi)), hi=Math.max(...notes.map(n=>n.midi)), totalT=notes[notes.length-1].b;
+  const win=[]; for(const n of notes){ const w0=r.base+n.a-.3, w1=r.base+n.b+.65; if(win.length&&w0<=win[win.length-1][1]) win[win.length-1][1]=Math.max(win[win.length-1][1],w1); else win.push([w0,w1]); }
+  const tr=await pitchTrack(r.data,r.sr,{fmin:440*2**((lo-69)/12)/2.15,fmax:440*2**((hi-69)/12)*1.4,hop:totalT>40?.015:.01,win,prog:f=>{ $('sgStat').textContent=`分析中… ${Math.min(99,Math.round(f*100))}%`; }});
+  const at=t=>{ let L2=0,H2=notes.length-1; while(L2<=H2){ const m2=(L2+H2)>>1, n=notes[m2]; if(t<n.a) H2=m2-1; else if(t>=n.b) L2=m2+1; else return n; } return null; };
   let lag=0, best=-1;
   for(let L=-.25;L<=.6;L+=.01){ let sc=0; for(const p of tr){ if(!p.f) continue; const n=at(p.t-r.base-L); if(n&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<50) sc++; } if(sc>best){ best=sc; lag=L; } }
   const off=r.base+lag;
   const res=notes.map(n=>{ const len=n.b-n.a, a=n.a+Math.min(.15,len*.3), b=n.b-Math.min(.08,len*.15), v=[];
     for(const p of tr){ const t=p.t-off; if(p.f&&t>=a&&t<b) v.push(fold((midiOf(p.f)-n.midi)*100)); }
-    if(v.length<Math.max(3,(b-a)/.01*.35)) return {...n,cents:null,cls:'none'};
-    v.sort((x,y)=>x-y); const c=Math.round(v[v.length>>1]), ab=Math.abs(c);
-    return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad'}; });
-  SG.res={notes:res,tr,off,song:s}; sgRender();
+    if(v.length<Math.max(3,(b-a)/(totalT>40?.015:.01)*.35)) return {...n,cents:null,cls:'none',drift:null};
+    const med=x=>{ const y=[...x].sort((p,q)=>p-q); return y[y.length>>1]; };
+    const h=v.length>>1, drift=v.length>=20?Math.round(med(v.slice(h))-med(v.slice(0,h))):null;
+    const c=Math.round(med(v)), ab=Math.abs(c);
+    return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad',drift}; });
+  SG.res={notes:res,tr,off,song:s,okBuf:r.okBuf,part:r.part}; sgRender();
 }
 function lastSylOf(s,k){ for(let i=k;i>=0;i--) if(s.notes[i][2]) return s.notes[i][2]+'～'; return '—'; }
 const devTxt=c=>c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
-function sgRender(){
-  const R=SG.res, ns=R.notes, cnt=k=>ns.filter(n=>n.cls===k).length, det=ns.filter(n=>n.cents!==null);
-  const avg=det.length?Math.round(det.reduce((a,n)=>a+Math.abs(n.cents),0)/det.length):0;
-  $('sgTiles').innerHTML=`<div class="tile"><b class="c-ok">${cnt('ok')}</b><small>準</small></div><div class="tile"><b class="c-warn">${cnt('warn')}</b><small>稍偏</small></div><div class="tile"><b class="c-bad">${cnt('bad')}</b><small>不準</small></div><div class="tile"><b>${det.length?avg:'–'}</b><small>平均誤差（cents）</small></div>`;
-  const w=det.filter(n=>n.cls!=='ok').sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents)).slice(0,3);
-  const lows=det.filter(n=>n.cents<-15).length, highs=det.filter(n=>n.cents>15).length;
-  let tip=''; if(lows>=3&&lows>highs*2) tip='整體容易唱低，特別注意往上走的音要撐住。'; else if(highs>=3&&highs>lows*2) tip='整體容易唱高，放鬆一點、不要往上擠。';
-  $('sgWorst').innerHTML=(w.length?`<p style="margin:12px 0 0"><strong>最需要練的音</strong></p><ol class="worst">${w.map(n=>`<li>第 ${n.m} 小節「${esc(n.syl)}」${esc(n.name)}：${devTxt(n.cents)} cents</li>`).join('')}</ol>`:(det.length?'<p style="margin:12px 0 0"><strong>每個音都在 ±15 cents 內，很穩！</strong></p>':''))
-    +(tip?`<p class="hint">${tip}</p>`:'')+(cnt('none')>ns.length/2?'<p class="hint">很多音沒偵測到：請靠近麥克風、唱大聲一點，或換到安靜的地方。</p>':'');
-  $('sgList').innerHTML=ns.map(n=>`<li><div class="who"><b>${esc(n.syl)}　${esc(n.name)}</b><small>第 ${n.m} 小節・第 ${n.i+1} 個音</small></div><div class="dev c-${n.cls}">${devTxt(n.cents)}</div><div class="btns"><button data-ref="${n.i}">▶ 標準</button><button data-me="${n.i}">▶ 我的</button></div></li>`).join('');
-  sgLyr(-1,ns); sgDraw();
+const clsOf=a=>a===null?'none':a<=15?'ok':a<=30?'warn':'bad';
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+/* 自動分句：長音（≥2 拍）後斷句；一句超過 4 小節就在小節線斷；少於 3 個音併到前一句 */
+function phrasesOf(ns){
+  const out=[]; let curP=[];
+  const useRest=ns.filter(n=>n.rest).length>1, longB=2*60/SG.res.song.bpm-1e-6;
+  ns.forEach((n,i)=>{ if(curP.length&&((useRest&&n.rest)||(n.m-curP[0].m>=4&&n.m!==ns[i-1].m))){ out.push(curP); curP=[]; }
+    curP.push(n); if(!useRest&&n.b-n.a>=longB){ out.push(curP); curP=[]; } });
+  if(curP.length) out.push(curP);
+  const m=[]; for(const p of out){ if(m.length&&p.length<3) m[m.length-1]=m[m.length-1].concat(p); else m.push(p); }
+  if(m.length>1&&m[0].length<3){ m[1]=m[0].concat(m[1]); m.shift(); }
+  return m.map((notes,k)=>{ const d=notes.filter(n=>n.cents!==null), ab=d.length?mean(d.map(n=>Math.abs(n.cents))):null;
+    return {k,notes,a:notes[0].a,b:notes[notes.length-1].b,m1:notes[0].m,m2:notes[notes.length-1].m,ab,sg:d.length?mean(d.map(n=>n.cents)):0,cls:clsOf(ab===null?null:Math.round(ab)),
+      lyr:notes.map(n=>n.raw).filter(Boolean).join('-').replace(/-+/g,'-')}; });
 }
+const phName=p=>`第 ${p.m1}${p.m2!==p.m1?'–'+p.m2:''} 小節`+(p.lyr?`〈${p.lyr}〉`:'');
+function _unused(){
+}
+function patternsOf(ns,phs){
+  const d=ns.filter(n=>n.cents!==null); if(d.length<4) return [];
+  const all=mean(d.map(n=>Math.abs(n.cents))), hiCut=[...d].sort((a,b)=>b.midi-a.midi), q=Math.max(2,Math.round(d.length/4));
+  const ends=new Set(phs.map(p=>p.notes[p.notes.length-1].i));
+  const cats=[
+    ['升降記號的音',n=>/[♯♭]/.test(n.name)],
+    ['往上走的音（全音以上）',n=>n.i>0&&n.midi-ns[n.i-1].midi>=2],
+    ['往下走的音（全音以上）',n=>n.i>0&&ns[n.i-1].midi-n.midi>=2],
+    ['高音區',n=>hiCut.slice(0,q).includes(n)],
+    ['低音區',n=>hiCut.slice(-q).includes(n)],
+    ['句尾的音',n=>ends.has(n.i)]];
+  const out=[];
+  for(const [name,f] of cats){ const g=d.filter(f); if(g.length<2) continue;
+    const sg=mean(g.map(n=>n.cents)), ab=mean(g.map(n=>Math.abs(n.cents)));
+    if(ab>=15&&(ab>=all+5||Math.abs(sg)>=15)) out.push({name,sg,ab,n:g.length,sc:ab-all+Math.abs(sg)/2}); }
+  const longs=d.filter(n=>n.drift!==null&&n.b-n.a>=2*60/SG.res.song.bpm-1e-6);
+  if(longs.length){ const dr=mean(longs.map(n=>n.drift)); if(Math.abs(dr)>=12) out.push({name:'長音',drift:dr,n:longs.length,sc:Math.abs(dr)}); }
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,4);
+}
+function sgRender(){
+  const R=SG.res, ns=R.notes, d=ns.filter(n=>n.cents!==null), phs=phrasesOf(ns); R.phs=phs;
+  const score=d.length?Math.round(mean(d.map(n=>Math.max(0,Math.min(1,1-(Math.abs(n.cents)-10)/50))))*100):0;
+  $('sgScore').textContent=d.length?score:'–';
+  $('sgScore').parentElement.style.color=!d.length?'var(--muted)':score>=85?'#2f9e6e':score>=65?'#d9971b':'#ff5a4e';
+  const sgm=mean(d.map(n=>n.cents)), third=Math.max(2,Math.floor(d.length/3));
+  const early=mean(d.slice(0,third).map(n=>n.cents)), late=mean(d.slice(-third).map(n=>n.cents));
+  let head=!d.length?'幾乎沒偵測到歌聲':Math.abs(sgm)<10?'整體沒有明顯偏高或偏低':`整體${sgm<0?'偏低':'偏高'}，平均 ${Math.abs(Math.round(sgm))} cents`;
+  if(d.length>=6&&late-early<=-15) head+='，越後面越低'; else if(d.length>=6&&late-early>=15) head+='，越後面越高';
+  $('sgHead').textContent=head+'。';
+  const c=k=>ns.filter(n=>n.cls===k).length;
+  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${ns.length} 個音：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(c('none')>ns.length/2?'。很多音沒偵測到，請靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
+  const worst=phs.filter(p=>p.ab!==null&&p.cls!=='ok').sort((a,b)=>b.ab-a.ab).slice(0,3);
+  $('sgTop').innerHTML=worst.length?worst.map(p=>{ const w=p.notes.filter(n=>n.cents!==null).sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents))[0];
+    return `<li><strong>${esc(phName(p))}</strong><br>平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}；最不準的是${esc(w.raw!==undefined&&ns.some(q=>q.raw)?'「'+w.syl+'」'+w.name:'第 '+w.m+' 小節的 '+w.name)} ${devTxt(w.cents)}<br><button data-ph="${p.k}">看這句</button></li>`; }).join('')
+    :`<li style="list-style:none;margin-left:-22px">${d.length?'每一句都在 ±15 cents 內，很穩！':'沒有足夠的資料。'}</li>`;
+  const pats=patternsOf(ns,phs);
+  $('sgPat').innerHTML=pats.length?pats.map(p=>p.drift!==undefined
+    ?`<div class="pat"><span>${p.name}</span><b class="v c-bad">越唱越${p.drift<0?'低':'高'} ${Math.round(Math.abs(p.drift))}</b><small>${p.n} 個長音，比較同一個音開頭和結尾的音高</small></div>`
+    :`<div class="pat"><span>${p.name}</span><b class="v c-${clsOf(Math.round(p.ab))}">${Math.abs(p.sg)>=10?`平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}`:`平均誤差 ${Math.round(p.ab)}`}</b><small>共 ${p.n} 個音</small></div>`).join('')
+    :`<p class="hint" style="margin:0">${d.length>=4?'沒有看到特別容易錯的類型。':'錄到的音太少，無法歸納。'}</p>`;
+  $('sgHeat').innerHTML=phs.map(p=>`<button class="h-${p.cls}" data-ph="${p.k}" style="flex:${(p.b-p.a).toFixed(2)} 1 0" aria-label="第 ${p.m1} 到 ${p.m2} 小節"><span>${p.m1}${p.m2!==p.m1?'–'+p.m2:''}</span><span>${p.ab===null?'?':Math.round(p.ab)}</span></button>`).join('');
+  $('sgAll').innerHTML=noteRows(ns);
+  sgLyr(-1,ns); sgSel((worst[0]||phs[0]).k);
+}
+function noteRows(ns){ return ns.map(n=>`<li><div class="who"><b>${n.raw||SG.res.notes.some(q=>q.raw)?esc(n.syl)+'　':''}${esc(n.name)}</b><small>第 ${n.m} 小節・第 ${n.i+1} 個音</small></div><div class="dev c-${n.cls}">${devTxt(n.cents)}</div><div class="btns"><button data-ref="${n.i}">▶ 標準</button><button data-me="${n.i}">▶ 我的</button></div></li>`).join(''); }
+function sgSel(k){ const R=SG.res, p=R.phs[k]; R.sel=k;
+  document.querySelectorAll('#sgHeat button').forEach(b=>b.classList.toggle('cur',+b.dataset.ph===k));
+  $('sgPh').textContent=phName(p)+(p.ab===null?'':`　平均誤差 ${Math.round(p.ab)} cents`);
+  $('sgList').innerHTML=noteRows(p.notes); sgDraw(); }
 function sgDraw(){
-  const R=SG.res; if(!R) return; const svg=$('sgRoll'), W=svg.clientWidth, H=svg.clientHeight; if(!W) return;
-  const ns=R.notes, T=ns[ns.length-1].b, lo=Math.min(...ns.map(n=>n.midi))-1.5, hi=Math.max(...ns.map(n=>n.midi))+1.5, pl=W<520?34:46, pr=8, pt=10, pb=10;
-  const X=t=>pl+(t/T)*(W-pl-pr), Y=m=>pt+(hi-m)/(hi-lo)*(H-pt-pb);
+  const R=SG.res; if(!R||R.sel===undefined) return; const svg=$('sgRoll'), W=svg.clientWidth, H=svg.clientHeight; if(!W) return;
+  const p=R.phs[R.sel], ns=p.notes, T0=p.a, T=p.b-p.a, lo=Math.min(...ns.map(n=>n.midi))-1.5, hi=Math.max(...ns.map(n=>n.midi))+1.5, pl=W<520?34:46, pr=8, pt=10, pb=22;
+  const X=t=>pl+((t-T0)/T)*(W-pl-pr), Y=m=>pt+(hi-m)/(hi-lo)*(H-pt-pb);
   const col={ok:'#2f9e6e',warn:'#e0a02a',bad:'#ff5a4e'}; let g='';
-  for(let m=Math.ceil(lo);m<=hi;m++){ const nm=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'][m%12]+(Math.floor(m/12)-1);
+  for(let m=Math.ceil(lo);m<=hi;m++){ const nm=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B'][((m%12)+12)%12]+(Math.floor(m/12)-1);
     g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(m)}" y2="${Y(m)}" stroke="currentColor" stroke-opacity="${m%12===0?.25:.08}"/>`;
-    if(m%2===0||W>=520) g+=`<text x="${pl-6}" y="${Y(m)+4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".55">${nm}</text>`; }
-  for(const n of ns){ const y=Y(n.midi), h=Math.max(6,(H-pt-pb)/(hi-lo)*.55);
-    g+=`<rect x="${X(n.a)+1}" y="${y-h/2}" width="${Math.max(2,X(n.b)-X(n.a)-2)}" height="${h}" rx="${h/2}" fill="#8a7a92" fill-opacity=".35"${n.cls==='bad'?' stroke="#ff5a4e" stroke-width="2"':''}/>`; }
-  for(const p of R.tr){ if(!p.f) continue; const t=p.t-R.off; const n=ns.find(k=>t>=k.a&&t<k.b); if(!n) continue;
-    const c=fold((midiOf(p.f)-n.midi)*100), a=Math.abs(c); if(a>250) continue;
+    if((hi-lo)<10||m%2===0) g+=`<text x="${pl-6}" y="${Y(m)+4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".55">${nm}</text>`; }
+  for(const n of ns){ const y=Y(n.midi), h=Math.max(6,(H-pt-pb)/(hi-lo)*.55), x1=X(n.a), x2=X(n.b);
+    g+=`<rect x="${x1+1}" y="${y-h/2}" width="${Math.max(2,x2-x1-2)}" height="${h}" rx="${h/2}" fill="#8a7a92" fill-opacity=".35"${n.cls==='bad'?' stroke="#ff5a4e" stroke-width="2"':''}/>`;
+    if(x2-x1>=18) g+=`<text x="${(x1+x2)/2}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity=".7">${esc(n.raw||(ns.some(q=>q.raw)?'·':n.name))}</text>`; }
+  for(const q of R.tr){ if(!q.f) continue; const t=q.t-R.off; if(t<p.a||t>=p.b) continue; const n=ns.find(k=>t>=k.a&&t<k.b); if(!n) continue;
+    const c=fold((midiOf(q.f)-n.midi)*100), a=Math.abs(c); if(a>250) continue;
     g+=`<circle cx="${X(t)}" cy="${Y(n.midi+c/100)}" r="1.8" fill="${a<=15?col.ok:a<=30?col.warn:col.bad}"/>`; }
   svg.innerHTML=g;
 }
 const roS=new ResizeObserver(()=>sgDraw()); roS.observe($('sgRoll'));
 function playSeg(buf,a,d){ stop(); const s=ac().createBufferSource(); s.buffer=buf; s.connect(ac().destination); cur=s; s.start(0,Math.max(0,a),Math.max(.05,d)); }
 function recBuf(){ const r=SG.rec; if(!r.buf){ r.buf=ac().createBuffer(1,r.data.length,r.sr); r.buf.getChannelData(0).set(r.data); } return r.buf; }
-$('sgList').onclick=e=>{ const R=SG.res; if(!R) return; const a=e.target.closest('[data-ref]'), b=e.target.closest('[data-me]');
-  if(a){ const n=R.notes[+a.dataset.ref]; playSeg(R.song.ok,.1+n.a,n.b-n.a); }
-  if(b){ const n=R.notes[+b.dataset.me]; playSeg(recBuf(),n.a+R.off,n.b-n.a); } };
+function noteBtn(e){ const R=SG.res; if(!R) return; const a=e.target.closest('[data-ref]'), b=e.target.closest('[data-me]');
+  if(a){ const n=R.notes[+a.dataset.ref]; playSeg(R.okBuf,.1+n.a,n.b-n.a); }
+  if(b){ const n=R.notes[+b.dataset.me]; playSeg(recBuf(),n.a+R.off,n.b-n.a); } }
+$('sgList').onclick=noteBtn; $('sgAll').onclick=noteBtn;
+const phClick=e=>{ const b=e.target.closest('[data-ph]'); if(!b) return; sgSel(+b.dataset.ph); if(b.closest('#sgTop')) $('sgDetail').scrollIntoView({behavior:'smooth',block:'start'}); };
+$('sgHeat').onclick=phClick; $('sgTop').onclick=phClick;
+$('sgPhRef').onclick=()=>{ const R=SG.res, p=R&&R.phs[R.sel]; if(p) playSeg(R.okBuf,.1+p.a,p.b-p.a+.2); };
+$('sgPhMe').onclick=()=>{ const R=SG.res, p=R&&R.phs[R.sel]; if(p) playSeg(recBuf(),p.a+R.off,p.b-p.a+.2); };
 $('sgPlayAll').onclick=()=>{ if(SG.rec) playSeg(recBuf(),Math.max(0,SG.res.off-.2),SG.rec.data.length/SG.rec.sr); };
 $('sgAgain').onclick=()=>{ scrollTo({top:0,behavior:'smooth'}); sgRecord(); };
 $('sgRec').onclick=sgRecord;
@@ -740,16 +893,16 @@ function route(){ const h=location.hash, t=h==='#teacher', g=h==='#sing';
   if(SG.busy&&!g&&SG.stop) SG.stop();
   $('teach').hidden=!t; $('stage').hidden=t||g; $('ctrl').hidden=t||g; $('sing').hidden=!g; $('tabs').hidden=t;
   $('tabGame').classList.toggle('on',!g); $('tabSing').classList.toggle('on',g);
-  if(t||g){ stop(); st.tok=0; } if(t) drawWave(); if(g){ sgFill(); sgDraw(); } scrollTo(0,0); }
+  if(t||g){ stop(); st.tok=0; } if(t) drawWave(); if(g){ sgFill(); sgDraw(); setTimeout(sgPrefetch,300); } scrollTo(0,0); }
 addEventListener('hashchange',route); route();
 
 /* ---------- 啟動 ---------- */
 dots(-1); btns(); $('songSel').innerHTML='<option>準備示範曲…</option>';
 (async()=>{
-  try{ songs=[await scoreSong('示範：〈平安夜〉開頭',DEMO,140,'demo')]; }catch(e){ songs=[]; }
+  songs=[Object.assign(scoreSong('示範：〈平安夜〉開頭',{'旋律':DEMO},140,'demo'),{title:'示範：〈平安夜〉開頭',full:true})];
   const shared=await loadShared(); songs=shared.concat(songs);
   for(const r of await dbAll()){ try{ songs.push(await fromRec(r)); }catch(e){} }
-  song=songs[0]; fillSel(); if(song) $('songSel').dispatchEvent(new Event('change')); else say('誰走音了？','請在下方上傳曲目');
+  song=songs.find(x=>x.game!==false)||songs[0]; fillSel(); if(song) $('songSel').dispatchEvent(new Event('change')); else say('誰走音了？','請在下方上傳曲目');
 })();
 }
 </script>
