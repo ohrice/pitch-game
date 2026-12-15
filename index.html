@@ -2,6 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>
+/* 在 LINE 內建瀏覽器打開時，加上 openExternalBrowser=1 讓 LINE 改用手機的預設瀏覽器開啟 */
+(function(){ try{ var ua=navigator.userAgent||'';
+  if(/\bLine\//i.test(ua)&&!/[?&]openExternalBrowser=1/.test(location.search)){
+    var q=location.search?location.search+'&openExternalBrowser=1':'?openExternalBrowser=1';
+    location.replace(location.origin+location.pathname+q+location.hash); }
+}catch(e){} })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>誰走音了？合唱音準訓練</title>
 <meta name="description" content="一個合唱團音準聽力訓練小遊戲，支援多聲部（Soprano、Mezzo、Alto），內建〈Miserere mei〉旋律分段練習，老師可在後台指定哪幾個音走音；還有跟唱錄音、逐音音準分析：四位團員輪流唱同一段樂句，其中一位走音，玩家點選走音的人，答對後他坐下，再從剩下的人裡找下一個。老師可以上傳自己合唱團曲子的正確版與走音版音檔來出題。畫面是冬夜街頭的合唱團員插畫，類似耳朵訓練、音準辨識、找出走音者的遊戲。">
@@ -129,7 +137,13 @@ input,select{font:inherit;font-size:16px}
 .all{margin-top:16px}.all summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:500}
 .nl button{min-height:40px;padding:0 10px;font-size:14px;background:transparent;color:inherit;border:1px solid var(--line)}
 </style>
-<nav class="tabs" id="tabs"><a href="#" id="tabGame">誰走音了</a><a href="#sing" id="tabSing">跟唱分析</a></nav>
+<div class="linebar" id="lineBar" hidden>
+  <strong>請改用瀏覽器開啟</strong>
+  <p>在 LINE 裡面開啟時，麥克風常常不能用。請點右上角的「⋯」或「⋮」，選「<b>以預設瀏覽器開啟</b>」（iPhone 為「在 Safari 中開啟」）。</p>
+  <button type="button" id="lineCopy">複製網址</button> <span id="lineMsg"></span>
+</div>
+<style>.linebar{background:#fff4d6;color:#24142e;padding:14px max(4vw,14px);border-bottom:3px solid #ff5a4e}.linebar[hidden]{display:none}.linebar p{margin:6px 0 10px;font-size:15px}.linebar button{background:#ff5a4e;color:#fff;font-weight:700}#lineMsg{font-size:14px;margin-left:8px}</style>
+<nav class="tabs" id="tabs"><a href="#sing" id="tabSing">跟唱分析</a><a href="#game" id="tabGame">誰走音了</a></nav>
 <section class="stage" id="stage">
   <div class="snow"></div>
   <div class="top"><select id="partSel" class="partSel" aria-label="選擇聲部" hidden></select><select id="songSel" aria-label="選擇曲目"></select></div>
@@ -265,7 +279,7 @@ input,select{font:inherit;font-size:16px}
   </div>
 </section>
 <section class="teach" id="teach" hidden>
-  <a class="back" href="#">← 回到答題頁（學生看到的畫面）</a>
+  <a class="back" href="#">← 回到學生頁面</a>
   <h2>老師出題</h2>
   <div class="card" id="pickCard">
     <strong>指定哪幾個音走音（樂譜曲目）</strong>
@@ -744,7 +758,7 @@ $('sgSong').onchange=()=>{ partUI(); sgLyr(-1); sgPrefetch(); };
 function accOn(s){ return !!(s&&s.accomp&&$('sgMode').value!=='cue'&&$('sgAcc').checked); }
 function accUI(){ const s=sgCur(), show=!!(s&&s.accomp)&&$('sgMode').value!=='cue'; $('sgAccW').hidden=!show;
   if(s&&s.accomp) $('sgAccT').textContent=`加入伴奏（${Object.keys(s.accomp).map(k=>INST[k]||k).join('、')}）`; }
-function sgPrefetch(){ accUI(); const s=sgCur(); if(!s||location.hash!=='#sing'||SG.busy) return; trimCache(s); okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='choir'||v==='others') return othOf(s); }).then(()=>{ if(accOn(s)) return accOf(s); }).catch(()=>{}); }
+function sgPrefetch(){ accUI(); const s=sgCur(); if(!s||location.hash==='#game'||location.hash==='#teacher'||SG.busy) return; trimCache(s); okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='choir'||v==='others') return othOf(s); }).then(()=>{ if(accOn(s)) return accOf(s); }).catch(()=>{}); }
 $('sgAcc').onchange=sgPrefetch;
 function sgWarn(){ accUI(); const v=$('sgMode').value; $('sgWarn').textContent=v==='cue'?'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲（不放伴奏，免得被麥克風錄進去）。':v==='others'?'請戴耳機。耳機裡只有其他聲部，你要自己唱好自己這一部，最接近真的合唱。':v==='choir'?'請戴耳機。耳機裡有全部聲部，你這一部也在裡面，可以跟著唱。':'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。'; }
 $('sgMode').onchange=()=>{ sgWarn(); sgPrefetch(); };
@@ -815,7 +829,7 @@ async function sgRecord(){
 }
 /* 上次錄音中途網頁被關掉（多半是記憶體不夠） */
 (()=>{ let t3=0; try{ t3=+localStorage.getItem('pitch-rec')||0; localStorage.removeItem('pitch-rec'); }catch(e){}
-  if(t3&&Date.now()-t3<30*60*1000){ const box=$('sgCrash'); box.hidden=false; if(location.hash!=='#sing') location.hash='#sing'; } })();
+  if(t3&&Date.now()-t3<30*60*1000){ const box=$('sgCrash'); box.hidden=false; if(location.hash==='#game') location.hash='#sing'; } })();
 /* YIN 音高偵測：降到約 24kHz、30ms 視窗；只算有音符的時段，音域依聲部（可低八度） */
 async function pitchTrack(x,sr,o){
   const d=sr>32000?2:1, y=new Float32Array(Math.floor(x.length/d));
@@ -964,12 +978,15 @@ $('sgRec').onclick=sgRecord;
 $('sgCrashX').onclick=()=>{ $('sgCrash').hidden=true; };
 
 /* ---------- 前台／後台：網址加 #teacher 進後台 ---------- */
-function route(){ const h=location.hash, t=h==='#teacher', g=h==='#sing';
+function route(){ const h=location.hash, t=h==='#teacher', g=!t&&h!=='#game';
   if(SG.busy&&!g&&SG.stop) SG.stop();
   $('teach').hidden=!t; $('stage').hidden=t||g; $('ctrl').hidden=t||g; $('sing').hidden=!g; $('tabs').hidden=t;
   $('tabGame').classList.toggle('on',!g); $('tabSing').classList.toggle('on',g);
   if(t||g){ stop(); st.tok=0; } if(t) drawWave(); if(g){ sgFill(); sgDraw(); setTimeout(sgPrefetch,300); } scrollTo(0,0); }
 addEventListener('hashchange',route); route();
+if(/\bLine\//i.test(navigator.userAgent||'')){ $('lineBar').hidden=false;
+  $('lineCopy').onclick=()=>{ const u=location.origin+location.pathname+'?openExternalBrowser=1'+location.hash;
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{ $('lineMsg').textContent='已複製，貼到 Chrome 或 Safari 的網址列'; }).catch(()=>{ $('lineMsg').textContent=u; }); }; }
 
 /* ---------- 啟動 ---------- */
 dots(-1); btns(); $('songSel').innerHTML='<option>準備示範曲…</option>';
