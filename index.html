@@ -757,7 +757,7 @@ function partUI(){
 function setPart(k){ CUR_PART=k; try{ localStorage.setItem('pitch-part',k); }catch(e){} partUI();
   if(song&&song.kind==='score'){ stop(); st={phase:'idle',left:[0,1,2,3]}; document.querySelectorAll('.singer').forEach(x=>x.classList.remove('sat','show','pick')); say('誰走音了？',song.name+'・'+partName(song.part)); dots(-1); chips(); btns(); lyr(null); }
   sgLyr(-1); dirty=false; pFill(); sgPrefetch(); }
-for(const id of ['partSel','sgPart','pPart']) $(id).onchange=e=>setPart(e.target.value);
+for(const id of ['partSel','sgPart','pPart']) $(id).onchange=e=>{ if(id==='sgPart') sgClear(); setPart(e.target.value); };
 
 /* ---------- 跟唱錄音＋音準分析 ---------- */
 const SG={rec:null,res:null,stop:null,busy:false,mic:null};
@@ -769,7 +769,8 @@ function sgFill(){ const l=sgSongs(), cur=$('sgSong').value; setTimeout(partUI,0
 function sgLyr(now,marks){ const s=sgCur(); if(!s){ $('sgLyr').innerHTML=''; return; }
   return; $('sgLyr').innerHTML=s.notes.map((x,i)=>{ const r=marks&&marks[i]; const cls=i===now?'now':(r&&r.cls==='bad'?'bad':'');
     const [b1,b2]=chip(s.notes,x); return `<span class="${cls}"><b>${esc(b1)}</b><small>${esc(b2)}</small></span>`; }).join(''); }
-$('sgSong').onchange=()=>{ partUI(); sgLyr(-1); sgPrefetch(); };
+function sgClear(){ if(SG.busy) return; $('sgStat').textContent=''; $('sgMsg').textContent=''; $('sgRes').hidden=true; SG.res=null; SG.rec=null; }
+$('sgSong').onchange=()=>{ sgClear(); partUI(); sgLyr(-1); sgPrefetch(); };
 function accOn(s){ return !!(s&&s.accomp&&$('sgMode').value!=='cue'&&$('sgAcc').checked); }
 function accUI(){ const s=sgCur(), show=!!(s&&s.accomp)&&$('sgMode').value!=='cue'; $('sgAccW').hidden=!show;
   if(s&&s.accomp) $('sgAccT').textContent=`加入伴奏（${Object.keys(s.accomp).map(k=>INST[k]||k).join('、')}）`; }
