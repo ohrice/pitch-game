@@ -107,7 +107,7 @@ input,select{font:inherit;font-size:16px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{border-radius:12px;padding:10px 12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022)}
 .tile b{display:block;font-size:26px;line-height:1.1}.tile small{font-size:13px;color:var(--muted)}
-.c-skip{color:var(--muted)}.c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
+.meterw{margin:2px 0 8px}.meterw .bar{position:relative;height:14px;border-radius:7px;background:rgba(127,127,127,.2);overflow:hidden}.meterw .bar::after{content:'';position:absolute;top:0;bottom:0;left:40%;border-left:2px dashed rgba(127,127,127,.55)}.meterw i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2f9e6e;transition:width .08s}.meterw i.lo{background:var(--accent)}.meterw i.mid{background:#d39a1c}.meterw small{display:block;font-size:.82rem;margin-top:3px;color:var(--muted)}.meterw small.bad{color:var(--accent);font-weight:700}.mtest{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .6rem}.mtest span{font-size:.9rem}.c-skip{color:var(--muted)}.c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
 .roll{position:relative;height:260px;margin-top:12px;border-radius:12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022);overflow:hidden}
 .roll svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
@@ -252,11 +252,13 @@ input,select{font:inherit;font-size:16px}
     </div>
     <div class="vol" id="sgVolW" hidden><label for="sgVol">其他聲部音量</label><input type="range" id="sgVol" min="0" max="100" step="5" value="35"><span id="sgVolV">35%</span><button type="button" class="sec" id="sgVolTry">▶ 試聽</button></div>
     <label class="chk" id="sgAccW" hidden><input type="checkbox" id="sgAcc" checked> <span id="sgAccT">加入伴奏</span></label>
+    <div class="mtest"><button type="button" class="sec" id="sgMicT">🎤 測試麥克風音量</button><span id="sgMicR"></span></div>
+    <div class="meterw" id="sgMicM" hidden><div class="bar"><i></i></div><small>唱一個長音，像平常練唱一樣大聲</small></div>
     <div class="warn" id="sgWarn">請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。</div>
     <div id="sgLyr" hidden></div>
     <div class="recrow">
       <button class="recbtn" id="sgRec" aria-label="開始錄音">錄音</button>
-      <div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。錄音時請讓網頁一直開著，不要切到其他 App。</div><div class="msg" id="sgMsg"></div></div>
+      <div><div class="meterw" id="sgMeter" hidden><div class="bar"><i></i></div><small>麥克風音量</small></div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。錄音時請讓網頁一直開著，不要切到其他 App。</div><div class="msg" id="sgMsg"></div></div>
     </div>
   </div>
   <div class="sgbox" id="sgRes" hidden>
@@ -424,6 +426,26 @@ async function audBuf(files,rms){   /* 把一個或多個音檔混成一條 16 k
   const g=Math.min(rms/Math.sqrt(ss/Math.max(1,n)||1e-9), .98/(pk||1)); for(let i=0;i<len;i++) y[i]*=g;
   return buf; }
 const audOf=(s,k)=>s.audio&&s.audio[k]?s.audio[k]:null;
+/* 麥克風音量表：dBFS 映射到 0–100%；虛線（40%）以上是夠用的音量 */
+const LV={db:-90};
+function lvPct(db){ return Math.max(0,Math.min(100,(db+70)/50*100)); }   // -70 dB → 0%，-20 dB → 100%
+function lvShow(el,db,msgEl,msg){ const i=el.querySelector('i'), p=lvPct(db); i.style.width=p+'%'; i.className=db<-50?'lo':db<-42?'mid':''; if(msgEl!==undefined&&msg!==undefined){ const sm=el.querySelector('small'); sm.textContent=msg; sm.className=msgEl?'bad':''; } }
+function rmsDb(x){ let e=0; for(let i=0;i<x.length;i++) e+=x[i]*x[i]; return 10*Math.log10(e/x.length+1e-12); }
+$('sgMicT').onclick=async()=>{ if(SG.busy||SG.testing) return; SG.testing=true; const btn=$('sgMicT'), out=$('sgMicR'), M=$('sgMicM');
+  btn.disabled=true; out.textContent=''; let mic=null;
+  try{ mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}); }
+  catch(e){ out.textContent='沒有拿到麥克風權限，請在瀏覽器的網站設定允許使用麥克風。'; btn.disabled=false; SG.testing=false; return; }
+  const c=await acReady(), src=c.createMediaStreamSource(mic), proc=c.createScriptProcessor(2048,1,1), z=c.createGain(); z.gain.value=0;
+  const hist=[]; LV.db=-90; proc.onaudioprocess=e=>{ const d=rmsDb(e.inputBuffer.getChannelData(0)); hist.push(d); LV.db=Math.max(d,LV.db-6); };
+  src.connect(proc); proc.connect(z); z.connect(c.destination); M.hidden=false;
+  const t0=performance.now(), T=5000; let raf=0;
+  const tick=()=>{ const left=Math.ceil((T-(performance.now()-t0))/1000); lvShow(M,LV.db,false,`唱一個長音，像平常練唱一樣大聲…（${Math.max(0,left)}）`); raf=requestAnimationFrame(tick); }; tick();
+  await wait(T); cancelAnimationFrame(raf);
+  proc.onaudioprocess=null; try{ src.disconnect(); proc.disconnect(); z.disconnect(); }catch(e){} try{ mic.getTracks().forEach(t=>t.stop()); }catch(e){}
+  const so=[...hist].sort((p,q)=>p-q), top=so.length?so[Math.floor(so.length*.9)]:-90;
+  M.hidden=true; btn.disabled=false; SG.testing=false;
+  out.textContent=top>=-42?'✅ 音量足夠，可以開始錄音。':top>=-50?'⚠ 音量有點小。手機拿近一點（麥克風在手機下方），或唱大聲一點，再測一次。':'❌ 太小聲，網頁幾乎收不到你的聲音。請把手機下方的麥克風靠近嘴巴（約一個手掌距離）再測一次；如果還是很小，可能是耳機上的麥克風收音太弱，試試拔掉耳機麥克風或換一副耳機。';
+  out.className=top>=-42?'c-ok':top>=-50?'c-warn':'c-bad'; };
 function okOf(s){ if(s.kind!=='score') return Promise.resolve(s.ok); const k=s.part; s.okP=s.okP||{};
   const syn=()=>s.full&&s.mst?synthAcc({voice:voiceList(s.parts[k],.11)},s.bpm):synth(s.parts[k],s.bpm,()=>0);
   return s.okP[k]=s.okP[k]||(audOf(s,k)?audBuf([audOf(s,k)],.09).catch(syn):syn()).then(b=>s.okBy[k]=b); }
@@ -851,7 +873,8 @@ async function sgRecord(){
   const ns=s.notes, beat=60/s.bpm, lead=3*beat, dur=endOf(ns)*beat;
   const src=c.createMediaStreamSource(SG.mic), proc=c.createScriptProcessor(4096,1,1), z=c.createGain(); z.gain.value=0;
   const chunks=[]; let t0=null; const D=c.sampleRate>=40000?3:c.sampleRate>=24000?2:1;
-  proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; const x=e.inputBuffer.getChannelData(0), y=new Float32Array(Math.floor(x.length/D));
+  LV.db=-90; const lvHist=[];
+  proc.onaudioprocess=e=>{ if(t0===null) t0=e.playbackTime-e.inputBuffer.duration; const x=e.inputBuffer.getChannelData(0), y=new Float32Array(Math.floor(x.length/D)); const d0=rmsDb(x); LV.db=Math.max(d0,LV.db-6); lvHist.push([c.currentTime,d0]);
     for(let i=0,j=0;i<y.length;i++,j+=D){ let a=0; for(let q=0;q<D;q++) a+=x[j+q]; y[i]=a/D; } chunks.push(y); };
   src.connect(proc); proc.connect(z); z.connect(c.destination);
   const T=c.currentTime+.4, S=T+lead;
@@ -863,7 +886,11 @@ async function sgRecord(){
   if(mode!=='cue') pb(accB,.6);
   if(mode==='cue'){ toneAt(c,T,ns[0][0],lead-beat*.3,.18); for(let k=0;k*beat<dur;k++) clickAt(c,S+k*beat,k%3===0,.12); }
   const starts=startsOf(ns).map(x=>x*beat);
+  $('sgMeter').hidden=false; let lowSince=null;
   let raf=0; const tick=()=>{ const t=c.currentTime-S;
+    { const now=c.currentTime; const recent=lvHist.filter(h=>h[0]>now-2.5).map(h=>h[1]).sort((p,q)=>p-q); const top=recent.length?recent[Math.floor(recent.length*.9)]:-90;
+      const singing=t>0&&t<dur; if(singing&&top<-50){ if(lowSince===null) lowSince=now; } else lowSince=null;
+      const bad=lowSince!==null&&now-lowSince>2; lvShow($('sgMeter'),LV.db,bad,bad?'⚠ 太小聲，麥克風收不到，請靠近手機下方的麥克風或唱大聲一點':'麥克風音量（綠色、過虛線最好）'); }
     if(t<0){ $('sgStat').textContent='預備… '+Math.min(3,Math.max(1,3-Math.floor((c.currentTime-T)/beat))); sgLyr(-1); }
     else{ let k=-1; for(let i=0;i<starts.length;i++) if(t>=starts[i]) k=i;
       let mm=null; for(const [m3,b3] of (s.mst||[])) if(t>=b3*beat-1e-6) mm=m3;
@@ -876,7 +903,8 @@ async function sgRecord(){
       $('sgStat').textContent=msg; }
     raf=requestAnimationFrame(tick); }; tick();
   await new Promise(res=>{ SG.stop=res; setTimeout(res,(S+dur+.7-c.currentTime)*1000); });
-  cancelAnimationFrame(raf); SG.stop=null;
+  cancelAnimationFrame(raf); SG.stop=null; $('sgMeter').hidden=true;
+  { const sung=lvHist.filter(h=>h[0]>S&&h[0]<S+dur).map(h=>h[1]).sort((p,q)=>p-q); SG.lvlTop=sung.length?sung[Math.floor(sung.length*.9)]:-90; }
   for(const b2 of mels){ try{ b2.stop(); }catch(e){} }
   proc.onaudioprocess=null; try{ src.disconnect(); proc.disconnect(); z.disconnect(); }catch(e){}
   document.removeEventListener('visibilitychange',onHide); if(trk) trk.removeEventListener('ended',onEnd); c.onstatechange=null;
@@ -888,7 +916,7 @@ async function sgRecord(){
       SG.why==='mic'?'錄音中斷了：麥克風被其他 App 拿走（例如來電或語音訊息）。':'錄音中斷了：手機暫停了聲音（例如來電或鬧鐘）。'; }
   const n=chunks.reduce((a,x)=>a+x.length,0); if(!n||t0===null){ $('sgStat').textContent='沒有錄到聲音，請再試一次。'; try{ localStorage.removeItem('pitch-rec'); }catch(e){} return; }
   const data=new Float32Array(n); let o=0; for(const x of chunks){ data.set(x,o); o+=x.length; } chunks.length=0;
-  { let pk=0; for(let i=0;i<n;i+=7){ const v=Math.abs(data[i]); if(v>pk) pk=v; } if(pk<.002){ $('sgStat').textContent=''; m.textContent='這次錄到的都是無聲，麥克風可能沒有接上。請關掉網頁重新打開再錄一次；如果還是不行，請到手機設定確認瀏覽器可以用麥克風。'; try{ localStorage.removeItem('pitch-rec'); }catch(e){} return; } }
+  { let pk=0; for(let i=0;i<n;i+=7){ const v=Math.abs(data[i]); if(v>pk) pk=v; } if(pk<.0003){ $('sgStat').textContent=''; m.textContent='這次錄到的都是無聲，麥克風可能沒有接上。請關掉網頁重新打開再錄一次；如果還是不行，請到手機設定確認瀏覽器可以用麥克風。'; try{ localStorage.removeItem('pitch-rec'); }catch(e){} return; } }
   SG.rec={data,sr:c.sampleRate/D,base:S-t0,song:s,mode,part:s.part,notes:ns.map(x=>x.slice()),okBuf:own};
   $('sgStat').textContent='分析中…'; await wait(30);
   try{ await sgAnalyze(); $('sgStat').textContent=SG.why?'已分析中斷前錄到的部分。':'分析完成，往下看結果。'; $('sgRes').hidden=false; $('sgRes').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -904,7 +932,11 @@ async function pitchTrack(x,sr,o){
   for(let i=0;i<y.length;i++){ let s2=0; for(let j=0;j<d;j++) s2+=x[i*d+j]; y[i]=s2/d; }
   const fs=sr/d, W=Math.round(fs*.03), hop=Math.round(fs*o.hop), tmin=Math.max(2,Math.floor(fs/o.fmax)), tmax=Math.ceil(fs/o.fmin);
   let peak=0; for(let i=0;i<y.length;i+=4) peak=Math.max(peak,Math.abs(y[i]));
-  const gate=Math.max(.004,peak*.05), df=new Float32Array(tmax+2), out=[], win=o.win, total=Math.max(1,(y.length-W-tmax)/hop);
+  /* 門檻看「這次錄音的一般音量」，不看最大聲的一瞬間：碰到手機、咳嗽、耳機漏音都不會讓整段被當成沒聲音 */
+  const lv=[]; { let wj=0; for(let p=0;p+W<y.length;p+=hop*4){ const t=(p+W/2)/fs; if(o.win){ while(wj<o.win.length&&o.win[wj][1]<t) wj++; if(wj>=o.win.length||o.win[wj][0]>t) continue; }
+      let e=0; for(let i=0;i<W;i+=2) e+=y[p+i]*y[p+i]; lv.push(Math.sqrt(e/(W/2))); } }
+  lv.sort((p,q)=>p-q); const typ=lv.length?lv[Math.floor(lv.length*.8)]:peak*.2;
+  const gate=Math.max(.0006,Math.min(peak*.05,typ*.12)), df=new Float32Array(tmax+2), out=[], win=o.win, total=Math.max(1,(y.length-W-tmax)/hop);
   let wi=0, cnt=0;
   for(let p=0,fi=0;p+W+tmax+1<y.length;p+=hop,fi++){
     const t=(p+W/2)/fs;
@@ -946,6 +978,7 @@ async function sgAnalyze(){
     if(short&&ab>150) return {...n,cents:null,cls:'skip',drift:null};
     return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad',drift}; });
   SG.res={notes:res,tr,off,song:s,okBuf:r.okBuf,part:r.part}; sgRender();
+  if(SG.lvlTop!==undefined&&SG.lvlTop<-50) $('sgMsg').textContent='⚠ 這次錄音的音量很小，麥克風幾乎收不到你的聲音，所以很多音「沒偵測到」。下次錄之前先按「🎤 測試麥克風音量」，讓音量條到綠色、過虛線再錄。';
 }
 function lastSylOf(s,k){ for(let i=k;i>=0;i--) if(s.notes[i][2]) return s.notes[i][2]+'～'; return '—'; }
 const devTxt=(c,k,tm)=>tm==='early'?'換音太早':tm==='late'?'換音太晚':k==='skip'?'太短不計':c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
