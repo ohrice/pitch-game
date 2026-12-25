@@ -107,7 +107,13 @@ input,select{font:inherit;font-size:16px}
 @media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{border-radius:12px;padding:10px 12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022)}
 .tile b{display:block;font-size:26px;line-height:1.1}.tile small{font-size:13px;color:var(--muted)}
-.meterw{margin:2px 0 8px}.meterw .bar{position:relative;height:14px;border-radius:7px;background:rgba(127,127,127,.2);overflow:hidden}.meterw .bar::after{content:'';position:absolute;top:0;bottom:0;left:40%;border-left:2px dashed rgba(127,127,127,.55)}.meterw i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2f9e6e;transition:width .08s}.meterw i.lo{background:var(--accent)}.meterw i.mid{background:#d39a1c}.meterw small{display:block;font-size:.82rem;margin-top:3px;color:var(--muted)}.meterw small.bad{color:var(--accent);font-weight:700}.mtest{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .6rem}.mtest span{font-size:.9rem}.c-skip{color:var(--muted)}.c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
+.meterw{margin:2px 0 8px}.meterw .bar{position:relative;height:14px;border-radius:7px;background:rgba(127,127,127,.2);overflow:hidden}.meterw .bar::after{content:'';position:absolute;top:0;bottom:0;left:40%;border-left:2px dashed rgba(127,127,127,.55)}.meterw i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2f9e6e;transition:width .08s}.meterw i.lo{background:var(--accent)}.meterw i.mid{background:#d39a1c}.meterw small{display:block;font-size:.82rem;margin-top:3px;color:var(--muted)}.meterw small.bad{color:var(--accent);font-weight:700}.mtest{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .6rem}.mtest span{font-size:.9rem}.c-skip{color:var(--muted)}
+.sing .head{font-size:clamp(22px,6vw,30px)}.sing .lead{font-size:14px;margin:4px 0 8px}.sing .sgbox{padding:12px 14px;margin-top:8px}
+.sgrow{display:block}.frow{display:flex;align-items:center;gap:10px;margin:0 0 8px}.frow[hidden]{display:none}
+.sgbox .frow label{flex:0 0 2.6em;margin:0;font-weight:700}.frow select.pin{flex:1;min-width:0;padding:8px 10px}
+.sgbox .vol{margin-top:2px}.sgbox .vol label{flex:0 0 auto;margin:0}.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:4px}
+.row2 .chk{margin:0;min-height:40px}.row2 .sec{min-height:40px;padding:0 14px}.micr{font-size:14px;margin-top:4px}.micr:empty{display:none}
+.sgbox .vol{flex-wrap:nowrap}.sgbox .vol input{min-width:0}.sing .recrow{margin-top:10px}.sing .warn{font-size:13px;padding:6px 10px}.c-ok{color:#2f9e6e}.c-warn{color:#c98a10}.c-bad{color:var(--accent)}.c-none{color:var(--muted)}
 .roll{position:relative;height:260px;margin-top:12px;border-radius:12px;background:#f6f1ea;background:light-dark(#f6f1ea,#1b1022);overflow:hidden}
 .roll svg{position:absolute;inset:0;width:100%;height:100%}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
@@ -242,24 +248,24 @@ input,select{font:inherit;font-size:16px}
   </div>
   <div class="sgbox">
     <div class="sgrow">
-      <div><label for="sgSong">曲目</label><select id="sgSong" class="pin"></select></div>
-      <div class="pwrap" hidden><label for="sgPart">我唱的聲部</label><select id="sgPart" class="pin partSel"></select></div>
-      <div><label for="sgMode">伴唱方式</label><select id="sgMode" class="pin">
-        <option value="mix" selected>戴耳機：我這一部大聲，其他聲部小聲（推薦）</option>
-        <option value="melody">戴耳機：只放我這一部的旋律</option>
-        <option value="others">戴耳機：只放其他聲部（進階，自己唱自己的）</option>
+      <div class="frow"><label for="sgSong">曲目</label><select id="sgSong" class="pin"></select></div>
+      <div class="pwrap frow" hidden><label for="sgPart">聲部</label><select id="sgPart" class="pin partSel"></select></div>
+      <div class="frow"><label for="sgMode">伴唱</label><select id="sgMode" class="pin">
+        <option value="mix" selected>我這部大聲＋其他小聲（推薦）</option>
+        <option value="melody">只放我這一部的旋律</option>
+        <option value="others">只放其他聲部（進階）</option>
         <option value="cue">不戴耳機：只給起音和拍子</option></select></div>
     </div>
-    <div class="vol" id="sgVolW" hidden><label for="sgVol">其他聲部音量</label><input type="range" id="sgVol" min="0" max="100" step="5" value="35"><span id="sgVolV">35%</span><button type="button" class="sec" id="sgVolTry">▶ 試聽</button></div>
-    <label class="chk" id="sgAccW" hidden><input type="checkbox" id="sgAcc" checked> <span id="sgAccT">加入伴奏</span></label>
-    <div class="mtest"><button type="button" class="sec" id="sgMicT">🎤 測試麥克風音量</button><span id="sgMicR"></span></div>
+    <div class="vol" id="sgVolW" hidden><label for="sgVol">其他聲部</label><input type="range" id="sgVol" min="0" max="100" step="5" value="35"><span id="sgVolV">35%</span><button type="button" class="sec" id="sgVolTry">▶ 試聽</button></div>
+    <div class="row2"><label class="chk" id="sgAccW" hidden><input type="checkbox" id="sgAcc" checked> <span id="sgAccT">加入伴奏</span></label>
+    <button type="button" class="sec" id="sgMicT">🎤 測試麥克風</button></div><div id="sgMicR" class="micr"></div>
     <div class="meterw" id="sgMicM" hidden><div class="bar"><i></i></div><small>唱一個長音，像平常練唱一樣大聲</small></div>
-    <div class="warn" id="sgWarn">請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。</div>
     <div id="sgLyr" hidden></div>
     <div class="recrow">
       <button class="recbtn" id="sgRec" aria-label="開始錄音">錄音</button>
       <div><div class="meterw" id="sgMeter" hidden><div class="bar"><i></i></div><small>麥克風音量</small></div><div class="recstat" id="sgStat">按錄音後先有 3 拍預備，再開始唱。錄音時請讓網頁一直開著，不要切到其他 App。</div><div class="msg" id="sgMsg"></div></div>
     </div>
+    <div class="warn" id="sgWarn">請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。</div>
   </div>
   <div class="sgbox" id="sgRes" hidden>
     <div class="sum"><div class="big"><b id="sgScore">–</b><small>音準分數</small></div><div><p class="headline" id="sgHead"></p><p class="hint" id="sgCounts"></p></div></div>
@@ -445,7 +451,7 @@ $('sgMicT').onclick=async()=>{ if(SG.busy||SG.testing) return; SG.testing=true; 
   const so=[...hist].sort((p,q)=>p-q), top=so.length?so[Math.floor(so.length*.9)]:-90;
   M.hidden=true; btn.disabled=false; SG.testing=false;
   out.textContent=top>=-42?'✅ 音量足夠，可以開始錄音。':top>=-50?'⚠ 音量有點小。手機拿近一點（麥克風在手機下方），或唱大聲一點，再測一次。':'❌ 太小聲，網頁幾乎收不到你的聲音。請把手機下方的麥克風靠近嘴巴（約一個手掌距離）再測一次；如果還是很小，可能是耳機上的麥克風收音太弱，試試拔掉耳機麥克風或換一副耳機。';
-  out.className=top>=-42?'c-ok':top>=-50?'c-warn':'c-bad'; };
+  out.className='micr '+(top>=-42?'c-ok':top>=-50?'c-warn':'c-bad'); };
 function okOf(s){ if(s.kind!=='score') return Promise.resolve(s.ok); const k=s.part; s.okP=s.okP||{};
   const syn=()=>s.full&&s.mst?synthAcc({voice:voiceList(s.parts[k],.11)},s.bpm):synth(s.parts[k],s.bpm,()=>0);
   return s.okP[k]=s.okP[k]||(audOf(s,k)?audBuf([audOf(s,k)],.09).catch(syn):syn()).then(b=>s.okBy[k]=b); }
@@ -836,7 +842,7 @@ function accUI(){ const s=sgCur(), show=!!(s&&s.accomp)&&$('sgMode').value!=='cu
   if(s&&s.accomp) $('sgAccT').textContent=`加入伴奏（${Object.keys(s.accomp).map(k=>INST[k]||k).join('、')}）`; }
 function sgPrefetch(){ accUI(); const s=sgCur(); if(!s||location.hash==='#game'||location.hash==='#teacher'||SG.busy) return; trimCache(s); okOf(s).then(()=>{ const v=$('sgMode').value; if(v==='mix'||v==='others') return othOf(s); }).then(()=>{ if(accOn(s)) return accOf(s); }).catch(()=>{}); }
 $('sgAcc').onchange=sgPrefetch;
-function sgWarn(){ accUI(); const v=$('sgMode').value; $('sgWarn').textContent=v==='cue'?'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲（不放伴奏，免得被麥克風錄進去）。':v==='others'?'請戴耳機。耳機裡只有其他聲部，你要自己唱好自己這一部，最接近真的合唱。':v==='mix'?'請戴耳機。你這一部放得比較大聲，其他聲部小聲當作和聲，可以用下面的滑桿調整其他聲部的音量。':'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。'; }
+function sgWarn(){ accUI(); const v=$('sgMode').value; $('sgWarn').textContent=v==='cue'?'不戴耳機也可以：預備拍時會先給第一個音，唱的時候只有輕輕的拍子聲（不放伴奏，免得被麥克風錄進去）。':v==='others'?'請戴耳機。耳機裡只有其他聲部，你要自己唱好自己這一部，最接近真的合唱。':v==='mix'?'請戴耳機。你這一部放得比較大聲，其他聲部小聲當作和聲，可以用上面的滑桿調整其他聲部的音量。':'請戴耳機。用喇叭放旋律的話，麥克風會把旋律一起錄進去，分析就不準。'; }
 $('sgMode').onchange=()=>{ SG.modeTouched=true; sgWarn(); partUI(); sgPrefetch(); };
 try{ const v0=localStorage.getItem('pitch-othvol'); if(v0!==null){ $('sgVol').value=v0; $('sgVolV').textContent=v0+'%'; } }catch(e){}
 $('sgVol').oninput=()=>{ $('sgVolV').textContent=$('sgVol').value+'%'; try{ localStorage.setItem('pitch-othvol',$('sgVol').value); }catch(e){} };
@@ -963,7 +969,9 @@ async function sgAnalyze(){
   const tr=await pitchTrack(r.data,r.sr,{fmin:440*2**((lo-69)/12)/2.15,fmax:440*2**((hi-69)/12)*1.4,hop:totalT>40?.015:.01,win,prog:f=>{ $('sgStat').textContent=`分析中… ${Math.min(99,Math.round(f*100))}%`; }});
   const at=t=>{ let L2=0,H2=notes.length-1; while(L2<=H2){ const m2=(L2+H2)>>1, n=notes[m2]; if(t<n.a) H2=m2-1; else if(t>=n.b) L2=m2+1; else return n; } return null; };
   let lag=0, best=-1;
-  for(let L=-.25;L<=.6;L+=.01){ let sc=0; for(const p of tr){ if(!p.f) continue; const n=at(p.t-r.base-L); if(n&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<50) sc++; } if(sc>best){ best=sc; lag=L; } }
+  const LS=[], SC=[]; for(let k=0;k<=85;k++){ const L=-.25+k*.01; let sc=0; for(const p of tr){ if(!p.f) continue; const n=at(p.t-r.base-L); if(n&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<50) sc++; } LS.push(L); SC.push(sc); if(sc>best){ best=sc; lag=L; } }
+  { /* 取最高分「平台」的中間，不要取最早的那一點（否則會系統性偏早，快速音容易誤判） */
+    const k0=LS.indexOf(lag), thr=best*.995; let k1=k0, k2=k0; while(k1>0&&SC[k1-1]>=thr) k1--; while(k2<SC.length-1&&SC[k2+1]>=thr) k2++; lag=(LS[k1]+LS[k2])/2; }
   const off=r.base+lag;
   const res=notes.map((n,ix)=>{ const len=n.b-n.a, short=len<.32, a=n.a+(short?len*.35:Math.min(.15,len*.3)), b=n.b-(short?len*.22:Math.min(.08,len*.15)), v=[];
     if(len<.18) return {...n,cents:null,cls:'skip',drift:null};
@@ -973,15 +981,18 @@ async function sgAnalyze(){
     const h=v.length>>1, drift=v.length>=20?Math.round(med(v.slice(h))-med(v.slice(0,h))):null;
     const c=Math.round(med(v)), ab=Math.abs(c);
     /* 量到的是「下一個音」或「上一個音」的音高，而且這個音本身有唱對過 → 是換音太早／太晚，不是唱錯音 */
-    if(ab>100){ const near=[]; for(const p of tr){ const t=p.t-off; if(p.f&&t>=n.a&&t<n.b&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<60) near.push(t); }
-      if(near.length>=2){ for(const [d,tm] of [[1,'early'],[-1,'late']]){ const nb=notes[ix+d]; if(nb&&Math.abs(fold(c-(nb.midi-n.midi)*100))<60) return {...n,cents:null,cls:'skip',tm,drift:null}; } } }
+    if(ab>100&&!short){ const near=[]; for(const p of tr){ const t=p.t-off; if(p.f&&t>=n.a&&t<n.b&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<60) near.push(t); }
+      const hit=near.length>=2;   // 這個音本身有唱到過
+      for(const d of [-1,1,-2,2]){ const nb=notes[ix+d]; if(!nb||Math.abs(nb.midi-n.midi)<1) continue;
+        if(Math.abs(fold(c-(nb.midi-n.midi)*100))<60) return {...n,cents:null,cls:'skip',tm:hit?(d>0?'early':'late'):(d>0?'ahead':'lag'),drift:null}; } }
     if(short&&ab>150) return {...n,cents:null,cls:'skip',drift:null};
+    if(short&&ab>70) for(const d of [-1,1]){ const nb=notes[ix+d]; if(nb&&Math.abs(nb.midi-n.midi)>=1&&Math.abs(fold(c-(nb.midi-n.midi)*100))<40) return {...n,cents:null,cls:'skip',drift:null}; }
     return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad',drift}; });
   SG.res={notes:res,tr,off,song:s,okBuf:r.okBuf,part:r.part}; sgRender();
   if(SG.lvlTop!==undefined&&SG.lvlTop<-50) $('sgMsg').textContent='⚠ 這次錄音的音量很小，麥克風幾乎收不到你的聲音，所以很多音「沒偵測到」。下次錄之前先按「🎤 測試麥克風音量」，讓音量條到綠色、過虛線再錄。';
 }
 function lastSylOf(s,k){ for(let i=k;i>=0;i--) if(s.notes[i][2]) return s.notes[i][2]+'～'; return '—'; }
-const devTxt=(c,k,tm)=>tm==='early'?'換音太早':tm==='late'?'換音太晚':k==='skip'?'太短不計':c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
+const devTxt=(c,k,tm)=>tm==='early'?'換音太早':tm==='late'?'換音太晚':tm==='lag'?'還停在前面的音':tm==='ahead'?'提早唱到後面的音':k==='skip'?'太短不計':c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
 const clsOf=a=>a===null?'none':a<=15?'ok':a<=30?'warn':'bad';
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 /* 自動分句：長音（≥2 拍）後斷句；一句超過 4 小節就在小節線斷；少於 3 個音併到前一句 */
@@ -1033,7 +1044,7 @@ function sgRender(){
   if(few) head=`只偵測到 ${Math.round(cover*100)}% 的音，不評分`;
   $('sgHead').textContent=head+'。';
   const c=k=>ns.filter(n=>n.cls===k).length;
-  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${scor} 個音${ns.length>scor?`（另有${[[ns.filter(n=>n.cls==='skip'&&!n.tm).length,'個快速短音'],[ns.filter(n=>n.tm).length,'個換音太早／太晚']].filter(x=>x[0]).map(x=>` ${x[0]} ${x[1]}`).join('、')}不計分）`:''}：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(few?'。至少要偵測到一半的音才會給分數：請從頭唱到尾、靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
+  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${scor} 個音${ns.length>scor?`（另有${[[ns.filter(n=>n.cls==='skip'&&!n.tm).length,'個快速短音'],[ns.filter(n=>n.tm).length,'個換音時間不對']].filter(x=>x[0]).map(x=>` ${x[0]} ${x[1]}`).join('、')}不計分）`:''}：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(few?'。至少要偵測到一半的音才會給分數：請從頭唱到尾、靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
   const worst=phs.filter(p=>p.ab!==null&&p.cls!=='ok').sort((a,b)=>b.ab-a.ab).slice(0,3);
   $('sgTop').innerHTML=worst.length?worst.map(p=>{ const w=p.notes.filter(n=>n.cents!==null).sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents))[0];
     return `<li><strong>${esc(phName(p))}</strong><br>平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}；最不準的是${esc(w.raw!==undefined&&ns.some(q=>q.raw)?'「'+w.syl+'」'+w.name:mOne(R.song,w.m)+'的 '+w.name)} ${devTxt(w.cents)}<br><button data-ph="${p.k}">看這句</button></li>`; }).join('')
