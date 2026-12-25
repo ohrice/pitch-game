@@ -933,19 +933,22 @@ async function sgAnalyze(){
   let lag=0, best=-1;
   for(let L=-.25;L<=.6;L+=.01){ let sc=0; for(const p of tr){ if(!p.f) continue; const n=at(p.t-r.base-L); if(n&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<50) sc++; } if(sc>best){ best=sc; lag=L; } }
   const off=r.base+lag;
-  const res=notes.map(n=>{ const len=n.b-n.a, short=len<.32, a=n.a+(short?len*.35:Math.min(.15,len*.3)), b=n.b-(short?len*.22:Math.min(.08,len*.15)), v=[];
+  const res=notes.map((n,ix)=>{ const len=n.b-n.a, short=len<.32, a=n.a+(short?len*.35:Math.min(.15,len*.3)), b=n.b-(short?len*.22:Math.min(.08,len*.15)), v=[];
     if(len<.18) return {...n,cents:null,cls:'skip',drift:null};
     for(const p of tr){ const t=p.t-off; if(p.f&&t>=a&&t<b) v.push(fold((midiOf(p.f)-n.midi)*100)); }
     if(v.length<Math.max(3,(b-a)/(totalT>40?.015:.01)*.35)) return {...n,cents:null,cls:'none',drift:null};
     const med=x=>{ const y=[...x].sort((p,q)=>p-q); return y[y.length>>1]; };
     const h=v.length>>1, drift=v.length>=20?Math.round(med(v.slice(h))-med(v.slice(0,h))):null;
     const c=Math.round(med(v)), ab=Math.abs(c);
+    /* 量到的是「下一個音」或「上一個音」的音高，而且這個音本身有唱對過 → 是換音太早／太晚，不是唱錯音 */
+    if(ab>100){ const near=[]; for(const p of tr){ const t=p.t-off; if(p.f&&t>=n.a&&t<n.b&&Math.abs(fold((midiOf(p.f)-n.midi)*100))<60) near.push(t); }
+      if(near.length>=2){ for(const [d,tm] of [[1,'early'],[-1,'late']]){ const nb=notes[ix+d]; if(nb&&Math.abs(fold(c-(nb.midi-n.midi)*100))<60) return {...n,cents:null,cls:'skip',tm,drift:null}; } } }
     if(short&&ab>150) return {...n,cents:null,cls:'skip',drift:null};
     return {...n,cents:c,cls:ab<=15?'ok':ab<=30?'warn':'bad',drift}; });
   SG.res={notes:res,tr,off,song:s,okBuf:r.okBuf,part:r.part}; sgRender();
 }
 function lastSylOf(s,k){ for(let i=k;i>=0;i--) if(s.notes[i][2]) return s.notes[i][2]+'～'; return '—'; }
-const devTxt=(c,k)=>k==='skip'?'太短不計':c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
+const devTxt=(c,k,tm)=>tm==='early'?'換音太早':tm==='late'?'換音太晚':k==='skip'?'太短不計':c===null?'沒偵測到':c===0?'剛好':`${c<0?'偏低':'偏高'} ${Math.abs(c)}`;
 const clsOf=a=>a===null?'none':a<=15?'ok':a<=30?'warn':'bad';
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 /* 自動分句：長音（≥2 拍）後斷句；一句超過 4 小節就在小節線斷；少於 3 個音併到前一句 */
@@ -997,7 +1000,7 @@ function sgRender(){
   if(few) head=`只偵測到 ${Math.round(cover*100)}% 的音，不評分`;
   $('sgHead').textContent=head+'。';
   const c=k=>ns.filter(n=>n.cls===k).length;
-  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${scor} 個音${ns.length>scor?`（另有 ${ns.length-scor} 個快速短音不計分）`:''}：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(few?'。至少要偵測到一半的音才會給分數：請從頭唱到尾、靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
+  $('sgCounts').textContent=(R.song.keys&&R.song.keys.length>1?partName(R.part)+'・':'')+`共 ${scor} 個音${ns.length>scor?`（另有${[[ns.filter(n=>n.cls==='skip'&&!n.tm).length,'個快速短音'],[ns.filter(n=>n.tm).length,'個換音太早／太晚']].filter(x=>x[0]).map(x=>` ${x[0]} ${x[1]}`).join('、')}不計分）`:''}：準 ${c('ok')}、稍偏 ${c('warn')}、不準 ${c('bad')}`+(c('none')?`、沒偵測到 ${c('none')}`:'')+(few?'。至少要偵測到一半的音才會給分數：請從頭唱到尾、靠近麥克風、唱大聲一點，或換到安靜的地方。':'');
   const worst=phs.filter(p=>p.ab!==null&&p.cls!=='ok').sort((a,b)=>b.ab-a.ab).slice(0,3);
   $('sgTop').innerHTML=worst.length?worst.map(p=>{ const w=p.notes.filter(n=>n.cents!==null).sort((a,b)=>Math.abs(b.cents)-Math.abs(a.cents))[0];
     return `<li><strong>${esc(phName(p))}</strong><br>平均${p.sg<0?'偏低':'偏高'} ${Math.round(Math.abs(p.sg))}；最不準的是${esc(w.raw!==undefined&&ns.some(q=>q.raw)?'「'+w.syl+'」'+w.name:mOne(R.song,w.m)+'的 '+w.name)} ${devTxt(w.cents)}<br><button data-ph="${p.k}">看這句</button></li>`; }).join('')
@@ -1011,7 +1014,7 @@ function sgRender(){
   $('sgAll').innerHTML=noteRows(ns);
   sgLyr(-1,ns); sgSel((worst[0]||phs[0]).k);
 }
-function noteRows(ns){ return ns.map(n=>`<li><div class="who"><b>${n.raw||SG.res.notes.some(q=>q.raw)?esc(n.syl)+'　':''}${esc(n.name)}</b><small>${mOne(SG.res.song,n.m)}・第 ${n.i+1} 個音</small></div><div class="dev c-${n.cls}">${devTxt(n.cents,n.cls)}</div><div class="btns"><button data-ref="${n.i}">▶ 標準</button><button data-me="${n.i}">▶ 我的</button></div></li>`).join(''); }
+function noteRows(ns){ return ns.map(n=>`<li><div class="who"><b>${n.raw||SG.res.notes.some(q=>q.raw)?esc(n.syl)+'　':''}${esc(n.name)}</b><small>${mOne(SG.res.song,n.m)}・第 ${n.i+1} 個音</small></div><div class="dev c-${n.cls}">${devTxt(n.cents,n.cls,n.tm)}</div><div class="btns"><button data-ref="${n.i}">▶ 標準</button><button data-me="${n.i}">▶ 我的</button></div></li>`).join(''); }
 function sgSel(k){ const R=SG.res, p=R.phs[k]; R.sel=k;
   document.querySelectorAll('#sgHeat button').forEach(b=>b.classList.toggle('cur',+b.dataset.ph===k));
   $('sgPh').textContent=phName(p)+(p.ab===null?'':`　平均誤差 ${Math.round(p.ab)} cents`);
