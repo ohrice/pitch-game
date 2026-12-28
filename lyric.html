@@ -30,6 +30,10 @@ h1{font-size:34px;line-height:1.1;margin:0 0 4px}
 .bar button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--plum);background:transparent;color:var(--plum);font-weight:700;cursor:pointer}
 .bar button.go{background:var(--plum);color:var(--onp)}
 .bar button:disabled{opacity:.45;cursor:default}
+.spd{display:flex;align-items:center;gap:10px;margin:0 0 14px}.spd span{font-weight:700;color:var(--mut);font-size:15px}
+.spd div{display:flex;border:2px solid var(--plum);border-radius:12px;overflow:hidden}
+.spd button{min-width:62px;min-height:40px;padding:0 10px;border:0;border-left:2px solid var(--plum);background:transparent;color:var(--plum);font-weight:700;cursor:pointer}
+.spd button:first-child{border-left:0}.spd button[aria-pressed=true]{background:var(--plum);color:var(--onp)}
 .wait{background:var(--on);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px}
 </style>
 <div class="top"><p class="kick">歌詞發音</p></div>
@@ -37,6 +41,7 @@ h1{font-size:34px;line-height:1.1;margin:0 0 4px}
 <h1 id="title"></h1>
 <p class="sub" id="sub"></p>
 <div class="bar"><button class="go" id="all">▶ 從頭依序播放</button><button id="stop">■ 停止</button></div>
+<div class="spd" role="group" aria-label="播放速度"><span>速度</span><div id="spd"></div></div>
 <p class="wait" id="wait" hidden></p>
 
 <style>
@@ -155,8 +160,14 @@ const SONGS=[
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let song=SONGS[0], ctx=null, src=null, cur=-1, queue=null;
-const bufs={}, loading={};
+let song=SONGS[0], cur=-1, queue=null, playing=null, tick=null, gapT=null;
+const auds={};
+/* 速度：用瀏覽器內建的變速（保留音高，聲音不會變尖或變低） */
+const RATES=[[1,'原速'],[0.8,'0.8×'],[0.6,'0.6×']];
+let RATE=1; try{ const v=+localStorage.getItem('lyric-rate'); if(RATES.some(r=>r[0]===v)) RATE=v; }catch(e){}
+function drawSpd(){ $('spd').innerHTML=RATES.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${v===RATE}">${t}</button>`).join(''); }
+drawSpd();
+$('spd').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; RATE=+b.dataset.v; try{ localStorage.setItem('lyric-rate',RATE); }catch(e){} drawSpd(); if(playing) playing.playbackRate=RATE; };
 
 $('tabs').innerHTML=SONGS.map(s=>`<button type="button" role="tab" data-id="${s.id}">${esc(s.tab)}</button>`).join('');
 
@@ -170,25 +181,28 @@ function show(id){
   $('wait').hidden=has; $('wait').textContent='這首的發音音檔還沒放上來，先看歌詞和翻譯。';
   $('list').innerHTML=song.rows.map((r,i)=>`<li><button type="button" data-i="${i}" ${r[3]?'':'disabled'}><span class="ic">${r[3]?'▶':'–'}</span><span class="fx">${esc(r[0])}${r[1]?`<span class="tag">${esc(r[1])}</span>`:''}</span><span class="zh">${esc(r[2])}</span></button></li>`).join('');
   $('notes').innerHTML=song.notes||'';
+  [...new Set(song.rows.map(r=>r[3]).filter(Boolean))].forEach(aud);
   document.title=song.title+'｜歌詞發音';
 }
 
-function getBuf(f){
-  if(bufs[f]) return Promise.resolve(bufs[f]);
-  if(!loading[f]) loading[f]=fetch(f).then(r=>{ if(!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(a=>ctx.decodeAudioData(a)).then(b=>bufs[f]=b).catch(e=>{ delete loading[f]; throw e; });
-  return loading[f];
-}
+function aud(f){ if(!auds[f]){ const a=new Audio(); a.preload='auto'; a.src=f; auds[f]=a; } return auds[f]; }
 function mark(i){ $('list').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i)); cur=i; }
-function halt(){ if(src){ src.onended=null; try{src.stop();}catch(e){} src=null; } }
+function halt(){ if(tick){ cancelAnimationFrame(tick); tick=null; } clearTimeout(gapT); if(playing){ playing.ontimeupdate=null; playing.pause(); playing=null; } }
 function stop(){ queue=null; halt(); mark(-1); }
+function done(){ halt(); if(queue&&queue.length){ gapT=setTimeout(()=>{ if(queue&&queue.length) play(queue.shift()).catch(()=>mark(-1)); },700/RATE); } else { queue=null; mark(-1); } }
 async function play(i){
-  if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
-  if(ctx.state==='suspended') await ctx.resume();
   halt(); const r=song.rows[i], s0=song; mark(i);
-  const b=await getBuf(r[3]); if(cur!==i||song!==s0) return;
-  src=ctx.createBufferSource(); src.buffer=b; src.connect(ctx.destination);
-  src.start(0,r[4],r[5]-r[4]);
-  src.onended=()=>{ src=null; if(queue&&queue.length){ setTimeout(()=>{ if(queue&&queue.length) play(queue.shift()).catch(()=>mark(-1)); },700); } else { queue=null; mark(-1); } };
+  const a=aud(r[3]); playing=a;
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; a.playbackRate=RATE;
+  if(a.readyState<1){ a.muted=true; const p=a.play(); await new Promise((ok,no)=>{ a.addEventListener('loadedmetadata',ok,{once:true}); a.addEventListener('error',no,{once:true}); p&&p.catch&&p.catch(no); }); }
+  if(playing!==a||cur!==i||song!==s0) return;
+  a.muted=true; a.currentTime=r[4];
+  await new Promise(ok=>{ const t=setTimeout(ok,1500); a.addEventListener('seeked',()=>{ clearTimeout(t); ok(); },{once:true}); });
+  if(playing!==a||cur!==i||song!==s0) return;
+  a.playbackRate=RATE; a.muted=false; await a.play();
+  const chk=()=>{ if(playing!==a) return false; if(a.currentTime>=r[5]||a.ended){ done(); return false; } return true; };
+  const loop=()=>{ if(chk()) tick=requestAnimationFrame(loop); };
+  a.ontimeupdate=chk; tick=requestAnimationFrame(loop);
 }
 
 $('tabs').onclick=e=>{ const b=e.target.closest('button'); if(b) location.hash=b.dataset.id; };
