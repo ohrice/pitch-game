@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歌詞發音</title>
+<meta name="claude:search" content="合唱團外文歌曲的逐句歌詞發音頁，分頁收錄 Cantate!、聖母頌、詩篇150、孤獨的樹。每句外文歌詞配中文翻譯，點一下播放那一句的慢速發音，可依序播放全部，方便跟著複誦練習。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#1d1424);--ink:light-dark(#24182c,#f1e8f5);--mut:light-dark(#6b5d72,#b9a9c2);--plum:light-dark(#3a2148,#e2cdee);--onp:light-dark(#fff,#24142e);--line:light-dark(#e2d6e6,#3d2d48);--row:light-dark(#fff,#281c31);--on:light-dark(#efe2f6,#3b2849);--tag:#c2408f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:720px;margin:0 auto;padding:18px 16px 48px}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.top a{color:var(--mut);font-size:14px}
+.kick{font-size:15px;color:var(--mut);margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 16px;padding:0 16px 2px;border-bottom:2px solid var(--line)}
+.tabs button{flex:none;scroll-snap-align:start;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--mut);font-weight:700;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--plum);border-bottom-color:var(--plum)}
+h1{font-size:34px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.bar button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--plum);background:transparent;color:var(--plum);font-weight:700;cursor:pointer}
+.bar button.go{background:var(--plum);color:var(--onp)}
+.bar button:disabled{opacity:.45;cursor:default}
+.wait{background:var(--on);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+</style>
+<div class="top"><p class="kick">歌詞發音</p><a href="./">← 回跟唱練習</a></div>
+<div class="tabs" id="tabs" role="tablist"></div>
+<h1 id="title"></h1>
+<p class="sub" id="sub"></p>
+<div class="bar"><button class="go" id="all">▶ 從頭依序播放</button><button id="stop">■ 停止</button></div>
+<p class="wait" id="wait" hidden></p>
+
+<style>
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li button{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:56px;padding:10px 8px;border:0;border-bottom:1px solid var(--line);background:var(--row);text-align:left;cursor:pointer}
+li button:disabled{cursor:default}
+li button.on{background:var(--on)}
+.ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--plum);color:var(--onp);font-size:13px}
+li button.on .ic{animation:pulse 1s ease-in-out infinite}
+li button:disabled .ic{background:var(--line);color:var(--mut)}
+@keyframes pulse{50%{transform:scale(.86)}}
+.fx{font-weight:700;font-style:italic}
+.tag{display:inline-block;font-style:normal;font-weight:700;font-size:12px;background:var(--tag);color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:2px}
+.zh{color:var(--mut);font-size:15px}
+@media(max-width:480px){li button{grid-template-columns:36px minmax(0,1fr)}.zh{grid-column:2}}
+</style>
+<ol id="list"></ol>
+
+<style>
+.notes{margin-top:26px;font-size:15px}
+.notes h2{font-size:18px;margin:0 0 8px}
+.notes p{margin:0 0 10px}
+mark{background:#ffe866;color:#24182c;padding:0 2px}
+</style>
+<section class="notes" id="notes"></section>
+</main>
+
+<script>
+{
+/* 每首歌：id 用在網址 #後面；rows 是 [外文, 標籤, 中文, 音檔, 開始秒, 結束秒]。
+   還沒有音檔的句子只寫前三欄，音檔給了再補時間。 */
+const SONGS=[
+{id:'cantate',tab:'Cantate!',title:'Cantate!',sub:'拉丁文、德文。點任何一句播放發音，再點一次停止。',
+ rows:[
+  ['In dulci jubilo,','','在甜美的歡樂中，','cantate_la.mp3',6.30,8.66],
+  ['nun singet und seid froh!','德','大家現在歌唱，歡喜快樂吧！','cantate_de.mp3',0.05,4.05],
+  ['Exsultate Deo adjutori nostro,','','你們要向神──我們的力量──歡呼，','cantate_la.mp3',12.74,19.55],
+  ['jubilate Deo, Deo Jacob.','','向雅各的神歡呼。','cantate_la.mp3',21.61,25.96],
+  ['Cantate Domino canticum novum,','','你們要向主唱新歌，','cantate_la.mp3',28.00,31.94],
+  ['cantate Domino omnis terra.','','全地都要向主歌唱。','cantate_la.mp3',33.99,37.61],
+  ['Alleluia! Gloria!','','哈利路亞！榮耀（歸於主）！','cantate_la.mp3',41.69,46.19],
+  ['Unsers Herzen Wonne leit','德','我們心中的喜樂躺臥在','cantate_de.mp3',4.15,7.85],
+  ['in praesepio,','','馬槽裡，','cantate_la.mp3',56.70,58.77],
+  ['leuchtet als die Sonne','德','像太陽一樣閃耀，','cantate_de.mp3',8.00,11.38],
+  ['matris in gremio.','','在母親的懷抱中。','cantate_la.mp3',62.85,65.23],
+  ['Alpha es et O!','','祢是阿拉法，也是俄梅戛（祢是開始，也是終結）！','cantate_la.mp3',66.89,68.94],
+  ['Exsultate Deo','','你們要向神歡呼，','cantate_la.mp3',74.31,76.67],
+  ['adjutori nostro','','祂是我們的力量；','cantate_la.mp3',78.73,81.13],
+  ['jubilate Deo','','向神歡呼，','cantate_la.mp3',83.20,85.45],
+  ['Deo Jacob','','雅各的神。','cantate_la.mp3',85.70,87.55],
+  ['Alleluia! Gloria!','','哈利路亞！榮耀！','cantate_la.mp3',91.61,96.11],
+  ['Exsultate Domino, alleluia!','','向主歡呼吧，哈利路亞！','cantate_la.mp3',100.19,104.45]],
+ notes:`<h2>說明</h2>
+<p>《Cantate!》（歌唱吧！）由 John Leavitt 作曲，歌詞把古老的聖誕歌《In dulci jubilo》（拉丁文、德文一句一句交錯）和《詩篇》81、96 篇的拉丁文經文串在一起。標「德」的是德文，其餘都是拉丁文。</p>
+<p>Alpha（Α）和 O（Ω，Omega）是希臘字母的第一個和最後一個，意思是「祢是開始，也是終結」。</p>
+<p>譜面小差異：第 1 頁印成 seit，正確是 seid（唸法一樣）；Unsers Herzen Wonne leit 是古德文寫法（現代德文作 Unsers Herzens Wonne liegt，leit＝liegt「躺臥」）；「leuchtet als die Sonne」在女高音聲部印成 leuchtet die Sonne（少了 als），照各聲部的譜唱即可。</p>
+<p>發音：拉丁文採合唱慣用的教會拉丁文（義大利式）──j 唸「ㄧ」、c 在 e／i 前唸「ㄑ」、ae 唸「ㄝ」、ex 唸「艾克斯」。德文：s 在母音前唸「ㄗ」（singet、Sonne）、ei 唸「ㄞ」、eu 唸「ㄛㄧ」。</p>
+<p>常用字照這樣唸：<mark>Alle 阿雷</mark>、<mark>Alleluia 阿雷路亞</mark>、<mark>Gloria 格洛里亞</mark>、<mark>Domino 多米諾</mark>、<mark>Deo 德歐</mark></p>`},
+{id:'avemaria',tab:'聖母頌',title:'聖母頌',sub:'匈牙利文。',
+ rows:[
+  ['Én mindig bíztam Benned vándorlásomon,','','在我人生的旅途中，我一直信靠祢，'],
+  ['és Te oltalom voltál.','','祢是我的庇護。'],
+  ['Nincs gyenge pillanat, mely Téged megtagad,','','沒有任何軟弱的時刻會讓我否認祢，'],
+  ['bennem szép szavad szól már.','','祢美好的話語已在我心中響起。'],
+  ['Ave Maria.','','萬福瑪利亞。'],
+  ['Jó volt, hogy elkísértél,','','真好，祢一路陪伴我，'],
+  ['sok baj elkerült,','','讓我避開了許多災禍，'],
+  ['s ha teljesült álmom,','','如今我的夢想實現了，'],
+  ['nézd, jöttem megköszönni boldog életem,','','看哪，我來感謝祢賜我幸福的人生，'],
+  ['hálaénekem szálljon!','','願我感恩的歌聲飛揚！']],
+ notes:`<h2>說明</h2><p>匈牙利文的 á、é、í、ó、ö、ő、ú、ü、ű 是不同的字母，長音要唱滿。重音永遠在每個字的第一個音節。</p>`},
+{id:'psalm150',tab:'詩篇150',title:'詩篇150',sub:'拉丁文。',
+ rows:[
+  ['Laudate Dominum in sanctis eius.','','在祂的聖所讚美主。'],
+  ['Laudate eum in firmamento virtutis eius.','','在祂顯大能的穹蒼讚美祂。'],
+  ['Laudate eum in virtutibus eius.','','為祂大能的作為讚美祂。'],
+  ['Laudate eum secundum multitudinem magnitudinis eius.','','照著祂無比的偉大讚美祂。'],
+  ['Laudate eum in sono tubae.','','用號角的聲音讚美祂。'],
+  ['Laudate eum in psalterio et cithara.','','用琴和瑟讚美祂。'],
+  ['Laudate eum in chordis et organo.','','用絲弦的樂器和管樂讚美祂。'],
+  ['Laudate eum in cymbalis jubilationis.','','用歡騰響亮的鈸讚美祂。'],
+  ['Omnis spiritus laudet Dominum.','','凡有氣息的，都要讚美主。'],
+  ['Alleluia!','','哈利路亞！']],
+ notes:`<h2>說明</h2><p>採教會拉丁文（義大利式）發音：eius 唸「耶烏斯」、c 在 e／i 前唸「ㄑ」（cymbalis 例外，y 當 i）、ae 唸「ㄝ」（tubae）。</p>`},
+{id:'tree',tab:'孤獨的樹',title:'孤獨的樹',sub:'Mata del ánima sola｜西班牙文。',
+ rows:[
+  ['Mata del ánima sola,','','孤魂之樹啊，'],
+  ['boquerón de banco largo,','','長長河岸上的峽口，'],
+  ['ya podrás decir ahora:','','如今你可以說：'],
+  ['aquí durmió Cantaclaro.','','「坎塔克拉羅曾在這裡睡過。」'],
+  ['Con el silbo y la picada','','伴著呼嘯聲和刺人的'],
+  ['de la brisa coleadora,','','追逐般的晚風，'],
+  ['la tarde catira y mora','','金黃又暗紫的黃昏'],
+  ['entró al corralón callada.','','悄悄走進了大畜欄。'],
+  ['La noche, yegua cansada,','','夜晚，像一匹疲倦的母馬，'],
+  ['sobre los bancos tremola','','在河岸上抖動著'],
+  ['la crin y la negra cola,','','鬃毛和黑色的尾巴，'],
+  ['y en su silencio se pasma','','而在它的寂靜中，'],
+  ['tu corazón de fantasma.','','你那幽靈般的心怔住了。']],
+ notes:`<h2>說明</h2><p>Cantaclaro 是南美平原民間傳說中流浪歌手的名字。擬聲的 pilín、plin、cha-cu-ru-cu-cha、pon、hm 不是單字，照譜唱即可，這裡沒有收。</p><p>callada 的 ll 唸成「ㄧ」，不要唸成「ㄕ」。</p>`}
+];
+
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let song=SONGS[0], ctx=null, src=null, cur=-1, queue=null;
+const bufs={}, loading={};
+
+$('tabs').innerHTML=SONGS.map(s=>`<button type="button" role="tab" data-id="${s.id}">${esc(s.tab)}</button>`).join('');
+
+function show(id){
+  stop();
+  song=SONGS.find(s=>s.id===id)||SONGS[0];
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===song.id));
+  $('title').textContent=song.title; $('sub').textContent=song.sub;
+  const has=song.rows.some(r=>r[3]);
+  $('all').disabled=!has; $('stop').disabled=!has;
+  $('wait').hidden=has; $('wait').textContent='這首的發音音檔還沒放上來，先看歌詞和翻譯。';
+  $('list').innerHTML=song.rows.map((r,i)=>`<li><button type="button" data-i="${i}" ${r[3]?'':'disabled'}><span class="ic">${r[3]?'▶':'–'}</span><span class="fx">${esc(r[0])}${r[1]?`<span class="tag">${esc(r[1])}</span>`:''}</span><span class="zh">${esc(r[2])}</span></button></li>`).join('');
+  $('notes').innerHTML=song.notes||'';
+  document.title=song.title+'｜歌詞發音';
+}
+
+function getBuf(f){
+  if(bufs[f]) return Promise.resolve(bufs[f]);
+  if(!loading[f]) loading[f]=fetch(f).then(r=>{ if(!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(a=>ctx.decodeAudioData(a)).then(b=>bufs[f]=b).catch(e=>{ delete loading[f]; throw e; });
+  return loading[f];
+}
+function mark(i){ $('list').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i)); cur=i; }
+function halt(){ if(src){ src.onended=null; try{src.stop();}catch(e){} src=null; } }
+function stop(){ queue=null; halt(); mark(-1); }
+async function play(i){
+  if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended') await ctx.resume();
+  halt(); const r=song.rows[i], s0=song; mark(i);
+  const b=await getBuf(r[3]); if(cur!==i||song!==s0) return;
+  src=ctx.createBufferSource(); src.buffer=b; src.connect(ctx.destination);
+  src.start(0,r[4],r[5]-r[4]);
+  src.onended=()=>{ src=null; if(queue&&queue.length){ setTimeout(()=>{ if(queue&&queue.length) play(queue.shift()).catch(()=>mark(-1)); },700); } else { queue=null; mark(-1); } };
+}
+
+$('tabs').onclick=e=>{ const b=e.target.closest('button'); if(b) location.hash=b.dataset.id; };
+$('list').onclick=e=>{ const b=e.target.closest('button'); if(!b||b.disabled) return; const i=+b.dataset.i; if(i===cur&&!queue){ stop(); return; } queue=null; play(i).catch(()=>mark(-1)); };
+$('all').onclick=()=>{ stop(); queue=song.rows.map((r,i)=>r[3]?i:-1).filter(i=>i>=0); if(queue.length) play(queue.shift()).catch(()=>mark(-1)); };
+$('stop').onclick=stop;
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
